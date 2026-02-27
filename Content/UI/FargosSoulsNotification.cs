@@ -65,7 +65,7 @@ namespace InfernalEclipseAPI.Content.UI
                 return;
             }
 
-            string title = Language.GetTextValue("Mods.InfernalEclipseAPI.UI.WarningSouls");
+            string title = Language.GetTextValue(InfernalConfig.Instance.ThereIsNoReasonDisableThis ? "Mods.InfernalEclipseAPI.UI.WarningSouls" : "Mods.InfernalEclipseAPI.WelcomeMessage.SoulsWarning");
 
             float effectiveScale = Scale * 1.1f;
             Vector2 size = (FontAssets.ItemStack.Value.MeasureString(title) + new Vector2(58f, 100f)) * effectiveScale;
