@@ -103,6 +103,11 @@ namespace InfernalEclipseAPI.Content.Buffs.SoulBurn
             if (hasSoulBurn)
             {
                 Player.Calamity().HeatDebuffMultiplier -= 0.25f;
+
+                if (NPC.downedMoonlord)
+                {
+                    Player.Calamity().ElectricDebuffMultiplier -= 0.25f;
+                }
             }
         }
     }
@@ -123,6 +128,11 @@ namespace InfernalEclipseAPI.Content.Buffs.SoulBurn
             if (hasSoulBurn)
             {
                 npc.Calamity().HeatDebuffMultiplier -= 0.25f;
+
+                if (NPC.downedMoonlord)
+                {
+                    npc.Calamity().ElectricDebuffMultiplier -= 0.25f;
+                }
             }
         }
     }
