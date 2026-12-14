@@ -1,5 +1,6 @@
 ﻿using CalamityMod.Items.Materials;
 using CalamityMod.Items.Accessories;
+using InfernalEclipseAPI.Core.Configs;
 
 namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.RogueCraftingTrees
 {
@@ -64,7 +65,6 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.RogueCraftingTrees
                             recipe.AddIngredient(ItemID.SpookyWood, 20);
                         }
                         recipe.AddIngredient(thorium.Find<ModItem>("ShinobiSigil"));
-                        recipe.AddIngredient(ItemID.AvengerEmblem);
                     }
 
                     if (clamity != null)
@@ -92,12 +92,13 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.RogueCraftingTrees
                         recipe.AddIngredient(thorium.Find<ModItem>("BoneGrip"));
                     }
 
-                    if (recipe.HasResult(thorium.Find<ModItem>("MagnetoGrip")) && recipe.HasIngredient(thorium.Find<ModItem>("BoneGrip")))
+                    if (recipe.HasResult(thorium.Find<ModItem>("MagnetoGrip")))
                     {
-                        recipe.DisableRecipe();
+                        recipe.AddIngredient<DubiousPlating>(6);
+                        recipe.AddIngredient<PurifiedGel>(3);
                     }
 
-                    if (recipe.HasResult<ElectriciansGlove>() && (recipe.HasIngredient<BloodstainedGlove>() || recipe.HasIngredient<FilthyGlove>()))
+                    if (recipe.HasResult<ElectriciansGlove>() && recipe.HasIngredient(ItemID.Wire))
                         recipe.DisableRecipe();
 
                     if (recipe.HasResult<Nanotech>())
@@ -115,36 +116,37 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.RogueCraftingTrees
 
             if (thorium != null)
             {
-                Recipe corruptMaganeto = Recipe.Create(thorium.Find<ModItem>("MagnetoGrip").Type)
-                                               .AddIngredient<FilthyGlove>()
-                                               .AddIngredient(ItemID.Wire, 15)
-                                               .AddIngredient<DubiousPlating>(6)
-                                               .AddIngredient<PurifiedGel>(3)
-                                               .AddTile(TileID.TinkerersWorkbench)
-                                               .Register();
-
-                Recipe crimsonMaganeto = Recipe.Create(thorium.Find<ModItem>("MagnetoGrip").Type)
-                                               .AddIngredient<BloodstainedGlove>()
-                                               .AddIngredient(ItemID.Wire, 15)
-                                               .AddIngredient<DubiousPlating>(6)
-                                               .AddIngredient<PurifiedGel>(3)
-                                               .AddTile(TileID.TinkerersWorkbench)
-                                               .Register();
-
-                Recipe electriciansGlove = Recipe.Create(ModContent.ItemType<ElectriciansGlove>());
-                electriciansGlove.AddIngredient(thorium.Find<ModItem>("MagnetoGrip"));
-
+                Recipe electriciansGloveFilthy = Recipe.Create(ModContent.ItemType<ElectriciansGlove>());
+                electriciansGloveFilthy.AddIngredient(thorium.Find<ModItem>("MagnetoGrip"));
+                electriciansGloveFilthy.AddIngredient<FilthyGlove>();
                 if (sots != null)
                 {
-                    electriciansGlove.AddIngredient(sots.Find<ModItem>("AbsoluteBar"), 5);
-                    electriciansGlove.AddIngredient(sots.Find<ModItem>("TwilightShard"), 12);
+                    electriciansGloveFilthy.AddIngredient(sots.Find<ModItem>("AbsoluteBar"), 5);
+                    electriciansGloveFilthy.AddIngredient(sots.Find<ModItem>("TwilightShard"), 12);
                 }
                 else
                 {
-                    electriciansGlove.AddIngredient(ItemID.Wire, 100);
-                    electriciansGlove.AddIngredient(ItemID.HallowedBar, 5);
+                    electriciansGloveFilthy.AddIngredient(ItemID.HallowedBar, 5);
+                    electriciansGloveFilthy.AddIngredient(thorium.Find<ModItem>("StrangeAlienTech"));
                 }
-                electriciansGlove.Register();
+                electriciansGloveFilthy.AddTile(TileID.MythrilAnvil);
+                electriciansGloveFilthy.Register();
+
+                Recipe electriciansGloveBloodstained = Recipe.Create(ModContent.ItemType<ElectriciansGlove>());
+                electriciansGloveBloodstained.AddIngredient(thorium.Find<ModItem>("MagnetoGrip"));
+                electriciansGloveBloodstained.AddIngredient<BloodstainedGlove>();
+                if (sots != null)
+                {
+                    electriciansGloveBloodstained.AddIngredient(sots.Find<ModItem>("AbsoluteBar"), 5);
+                    electriciansGloveBloodstained.AddIngredient(sots.Find<ModItem>("TwilightShard"), 12);
+                }
+                else
+                {
+                    electriciansGloveBloodstained.AddIngredient(ItemID.HallowedBar, 5);
+                    electriciansGloveBloodstained.AddIngredient(thorium.Find<ModItem>("StrangeAlienTech"));
+                }
+                electriciansGloveBloodstained.AddTile(TileID.MythrilAnvil);
+                electriciansGloveBloodstained.Register();
             }
         }
     }

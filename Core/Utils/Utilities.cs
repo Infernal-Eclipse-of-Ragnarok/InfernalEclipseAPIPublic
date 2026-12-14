@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Terraria.DataStructures;
 using InfernumMode.Core.GlobalInstances.Systems;
+using Terraria.Localization;
 
 namespace InfernalEclipseAPI.Core.Utils
 {
@@ -13,12 +14,6 @@ namespace InfernalEclipseAPI.Core.Utils
     {
         private static BlendState subtractiveBlending;
         private static RasterizerState cullOnlyScreen;
-
-        public static bool DownedSentinels()
-        {
-            return CalamityConditions.DownedCeaselessVoid.IsMet() && CalamityConditions.DownedStormWeaver.IsMet() && CalamityConditions.DownedSignus.IsMet();
-        }
-
         public static Vector2 DirectionToSafe(this Entity entity, Vector2 destination)
         {
             return (destination - entity.Center).SafeNormalize(Vector2.Zero);
@@ -56,6 +51,35 @@ namespace InfernalEclipseAPI.Core.Utils
             return false;
         }
 
+        public static bool HasArmorSet(Player player, int head, int body, int legs)
+        {
+            return player.armor[0].type == head &&
+                   player.armor[1].type == body &&
+                   player.armor[2].type == legs;
+        }
+
+        public static NPC FindNearestNPC(Vector2 position, float maxDistance)
+        {
+            NPC closest = null;
+            float sqrMaxDistance = maxDistance * maxDistance;
+
+            foreach (NPC npc in Main.npc)
+            {
+                if (!npc.active || npc.friendly || npc.lifeMax <= 5 || npc.dontTakeDamage)
+                    continue;
+
+                float sqrDistance = Vector2.DistanceSquared(position, npc.Center);
+
+                if (sqrDistance < sqrMaxDistance)
+                {
+                    sqrMaxDistance = sqrDistance;
+                    closest = npc;
+                }
+            }
+
+            return closest;
+        }
+
         #region Math Utilities
         public static int INonZeroSign(this float x) => x >= 0f ? 1 : -1;
 
@@ -82,6 +106,12 @@ namespace InfernalEclipseAPI.Core.Utils
         public static float InverseLerpBump(float start1, float start2, float end1, float end2, float x)
         {
             return InverseLerp(start1, start2, x) * InverseLerp(end2, end1, x);
+        }
+        public static float InOutQuad(float x)
+        {
+            return x < 0.5f
+                ? 2f * x * x
+                : 1f - MathF.Pow(-2f * x + 2f, 2f) / 2f;
         }
         #endregion
 
@@ -212,6 +242,23 @@ namespace InfernalEclipseAPI.Core.Utils
         #endregion
 
         #region Tooltip Utilities
+        public static void AddDisabledItemTag(List<TooltipLine> tooltips)
+        {
+            for (int index = 0; index < tooltips.Count; ++index)
+            {
+                if (tooltips[index].Mod == "Terraria")
+                {
+                    if (tooltips[index].Name == "ItemName")
+                    {
+                        TooltipLine tooltip = tooltips[index];
+                        tooltip.Text = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.Disabled") + tooltip.Text;
+                    }
+                }
+            }
+
+            AddTooltip(tooltips, Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.DisabledTooltip", Color.Lerp(Color.White, new Color(255, 80, 0), (float)(Math.Sin(Main.GlobalTimeWrappedHourly * 2.0) * 0.5 + 0.5))));
+        }
+
         public static void AddTooltip(List<TooltipLine> tooltips, string newTooltip, Color overrideColor = default)
         {
             int maxTooltipIndex = -1;
@@ -239,6 +286,19 @@ namespace InfernalEclipseAPI.Core.Utils
                     customLine.OverrideColor = overrideColor;
 
                 tooltips.Insert(insertIndex, customLine);
+            }
+        }
+
+        public static void ReplaceTooltip(List<TooltipLine> tooltips, string origTooltiip, string newTooltip, bool overrideColor = false)
+        {
+            foreach (TooltipLine tooltip in tooltips)
+            {
+                if (tooltip.Text.Contains(origTooltiip))
+                {
+                    tooltip.Text = newTooltip;
+                    if (overrideColor)
+                        tooltip.OverrideColor = new Color?(InfernalRed);
+                }
             }
         }
 

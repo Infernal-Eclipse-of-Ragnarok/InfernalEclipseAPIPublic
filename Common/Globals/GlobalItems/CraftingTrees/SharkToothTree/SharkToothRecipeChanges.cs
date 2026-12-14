@@ -3,6 +3,7 @@ using CalamityMod.Items.Materials;
 using CalamityMod.Items.Placeables;
 using CalamityMod.Items.Placeables.SunkenSea;
 using CalamityMod.Tiles.Furniture.CraftingStations;
+using InfernalEclipseAPI.Core.Configs;
 
 namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.SharkToothTree
 {
@@ -45,7 +46,7 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.SharkToothTree
 
                     if (recipe.HasResult(sots.Find<ModItem>("MidnightPrism")))
                     {
-                        recipe.AddIngredient<MeldConstruct>(3);
+                        recipe.AddIngredient<MeldBlob>(3);
                     }
                 }
                 else if (sots != null)

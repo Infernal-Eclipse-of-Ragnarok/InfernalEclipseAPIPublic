@@ -1,77 +1,80 @@
 [h1]Infernal Eclipse of Ragnarok[/h1]
-[h3] Ультра-модифицированный аддон для Infernum Mode[/h3]
+[h3]Ультрамодифицированный аддон для Infernum[/h3]
 
-[b]Ознакомьтесь с соответствующим модпаком здесь:[/b]
+[b]Первым делом советуем вам оценить соответствующий модпак по этой ссылке:[/b]
 https://steamcommunity.com/sharedfiles/filedetails/?id=3456508757
 
-«Infernal Eclipse of Ragnarok» — это ультра-модифицированный аддон для режима сложности Инфернум, который в настоящее время включает в себя расширенную поддержку следующих модов из ассоциированного модпака:
+Infernal Eclipse of Ragnarok - ультрамодифицированный аддон для Infernum Mode, добавляющий поддержку крупных контентных модов, находящихся в самой сборке:
 [list]
-	[*] Calamity Mod (разумеется)
+	[*] Calamity Mod и пара его аддонов
 	[*] Thorium Mod
 	[*] Secrets of the Shadows
 	[*] Consolaria
 [/list]
 
-В данный момент этот API добавляет следующее:
+На данный момент API добавляет:
 [list]
-	[*] Более 500 настраиваемых изменений баланса для множества оружия и предметов из включённых модов, чтобы улучшить целостность игрового опыта.
-	[*] Объединённые древа крафтов для многих аксессуаров.
-	[*] Кросс-модовые интро Инфернума для тех боссов, у которых их ещё не было.
-	[*] Корректировка характеристик боссов под режим Инфернум для поддержания постоянной сложности.
+	[*] Более 1000 переключаемых изменений баланса для предметов, добавляемых модами этой сборки, которые значительно улучшают получаемый игроком опыт при прохождении мода.
+	[*] Совмещение древ крафтов у кучи аксессуаров.
+	[*]	Вступительные анимации Infernum для боссов из других модов у которых их до этого не было.
+	[*] Изменения характеристик боссов для режима Инфернум, чтобы сложность боссов из мода в мод оставалась на примерно одном уровне.
 	[*] Новая сложность: Рагнарёк.
-	[*] Поддержка босс-раша для всех включённых боссов, а также индивидуальный «6 ранг».
-	[*] Новая музыка для определённых этапов игры.
-	[*] Изменения в генерации мира для предотвращения конфликтов между модами.
-	[*] Исправления ошибок для улучшения совместимости режима Инфернум с мультиплеером.
-	[*] Незначительные кросс-модовые улучшения для модов вне основного модпака.
+	[*] Немного изменённый Босс-раш с поддержкой каждого босса из модпака вместе с кастомным «6 рангом».
+	[*] Новые саундтреки для некоторых моментов игры.
+	[*] Изменения в генерации мира, позволяющие биомам/структурам разных модов спокойно сосуществовать друг с другом в одном мире.
+	[*] Исправления ошибок, улучшающие совместимость Infernum с мультиплеером.
+	[*] Множество небольших улучшений совместимости для разных модов вне основной сборки.
 [/list]
 
-Также он включает в себя некоторые встроенные системы:
+В моде также есть некоторые уникальные встроенные системы, такие как:
 [list]
-	[*] Новую систему объединения классов разбойника/метателя с уникальными скрытными атаками для кросс-модового метательного оружия с использованием [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3535746309] Thrower Unification[/url].
-	[*] настраиваемая система возрождения для нескольких игроков, которая позволяет задать количество возрождений для каждого игрока во время битвы с боссом (по умолчанию в режиме Инфернум у каждого игрока одно возрождение).
-	[*] Систему, позволяющую зафиксировать выбранную сложность Calamity.
-	[*] Систему, позволяющую призвать Астрагельдона, даже если Лунный лорд уже побеждён.
+	[*] Система, предоставляемая [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3535746309]Thrower Unification[/url], объединяющая разбойника с метателем в один класс и дополнительно добавляющая уникальные скрытные удары для некоторых метательных предметов из Thorium.
+	[*] Настраиваемая система возрождений в мультиплеере, позволяющая выставить максимальное количество возрождений для каждого игрока во время битвы с боссом (по умолчанию значение выставлено на 1 в режиме Инфернум и выше).
+	[*] Система, позволяющая отключить возможность менять сложность игры через интерфейс Calamity.
+	[*] Система, позволяющая призывать Астрагельдона даже после победы над Лунным лордом.
 [/list]
 
-В будущем это станет контент-модом с собственной историей, включающей каждый из модов в модпаке, с полностью переработанной прогрессией боссов с использованием QuestBookUI и tPackBuilder.
+В будущем у этого мода планируется своя история, включающая в себя и другие моды сборки, а также переработку боссовой прогрессии с использованием модов [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3747472937]Quest Books[/url] и [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3446119263]tPackBuilder[/url].
 
-Модпак создавался с учётом совместимости с мультиплеером, но мы пока не можем гарантировать его полную работоспособность, так как всё ещё тестируем и разрабатываем его.
+Сборка была разработана с учётом совместимости с мультиплеером, но это не гарантирует того, что вы не встретите никаких ошибок при игре в нём, ведь модпак всё ещё доделывается и тестируется.
 
-Если у вас возникли проблемы, пожалуйста, сообщите о них на нашем [url=https://discord.gg/tc5nZdRvaU] дискорд сервере[/url].
+Если вы нашли какие-либо ошибки при игре с модом, пожалуйста, напишите нам о них на нашем [url=https://discord.gg/tc5nZdRvaU]Discord-сервере[/url]. 
 
-Вы также можете ознакомиться с официальной вики по нашему моду: https://terrariamods.wiki.gg/wiki/Infernal_Eclipse_of_Ragnarok
+Также у мода есть своя [url=https://terrariamods.wiki.gg/wiki/Infernal_Eclipse_of_Ragnarok]страница на вики[/url]; посетите её, если у вас есть какие-либо вопросы по поводу сборки.
 
-Если вы хотите поддержать команду разработчиков, посетите нашу страницу на Patreon: https://www.patreon.com/c/InfernalEclipseofRagnarokTeam
+Если вы хотите поддержать команду копеечкой, то у вас есть возможность сделать это на странице IEoR в Patreon: https://www.patreon.com/c/InfernalEclipseofRagnarokTeam.
 
-Ознакомьтесь с некоторыми другими нашими официальными DLC и модами совместимости:
+Также рекомендуем присмотреться к другим модам от тех же разработчиков:
 [list]
-	[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3485175010] Infernal Eclipse of Ragnarok: Weapons DLC[/url] — официальное DLC, добавляющее новое оружие.
-	[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3557455275&searchtext=Homeward+Ragnarok] Homeward Ragnarok[/url] — официальное DLC, добавляющее поддержку мода Homeward Journey.
-	[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3452171528&searchtext=tpackbuilder] WHummus' Calamity/Thorium Balancing[/url] — мод балансировки для Calamity и Thorium, из которого наш мод заимствует большинство изменений баланса.
+	[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3485175010]Infernal Arsenal[/url] - официальное дополнение, добавляющее множество нового оружия и аксессуаров.
+	[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3557455275]Homeward Ragnarok[/url] - ещё одно официальное дополнение, добавляющее поддержку мода Homeward Journey.
+	[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3754984294]Ragnarok of Redemption[/url] - и ещё одно официальное дополнение, добавляющее поддержку мода Redemption.
+	[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3452171528]WHummus' Calamity/Thorium Balancing[/url] - мод, балансирующий Calamity и Thorium между собой (именно из него мы берём большинство изменений баланса).
 [/list]
 
-Отдельная благодарность командам Calamity Mod, Fargo's Souls, Bereft Souls и Community Souls Expansion, нашим спонсорам, а также авторам каждого мода в модпаке за то, что сделали этот проект возможным.
+Огромное спасибо командам Calamity, Fargo's, Bereft Souls, нашим покровителям, а также каждому отдельному разработчику модов, находящихся в этой сборке, за то, что сделали создание этого возможным.
 
-Код для метания кос предоставил [url=https://steamcommunity.com/profiles/76561199125907379] N0t_UNowen[/url]
+Код бросания кос был предоставлен [url=https://steamcommunity.com/profiles/76561199125907379]N0t_UNowen[/url] (огромное ему за это спасибо!).
 
-Создано командой «Infernal Eclipse of Ragnarok»:
+Мод был создан командой Infernal Eclipse of Ragnarok:
 Разработчики: Akira, Wardrobe Hummus, Advantaje
-Дизайнеры: Wardrobe Hummus, Yob, trembler
-Сюжет: Akira, Yob
-Координаторы: ZaKami, TheRogueX
-Модераторы вики: Akira, Wardrobe Hummus, Soltan
-Участники: cheesenuggets, ma3allim, Yelmut, StarlightCat, Suu, Pudd1ng, Pixus
-Художники: Prime, Pixus, Yelmut, ma3allim, konte1m, pil, trembler, JuJiao
-Композиторы: Peter Fung
-Переводчики: Pudd1ng (китайский упрощённый), Aizen522 (русский)
+Дизайнеры: Wardrobe Hummus, Yob, Tyr, ma3allim
+История: Akira, Yob
+Модераторы вики мода: Akira, Wardrobe Hummus, Soltan, Arkangel
+Контрибьюторы: cheesenuggets, Pudd1ng, Pixus, Nicole, Dandel, Ropro, JalapenoDance,
+Художники: Prime, Pixus, Yelmut, ma3allim, pil, Tyr, JuJiao, Leo, IceSpider, yfn, Dandel, Uncle Sciz, ABrickToTheHead
+Композиторы: PFungi, Techhy
+Локализация: Pudd1ng (Китайский упрощённый), Kraken (Русский)
 
-И особая благодарность следующим композиторам за музыку в этом моде:
-[list]
-	[*] CDMusic: «Ensemble of Fools (Encore Mix)»
-	[*] Kuudray: «TWISTED GARDEN [Remix]»
-	[*] Peter Fung: «Teardrops of Dragonfire»
-	[*] psykomatic: «Descent Of Divinities»
-	[*] theforge128: «Calamity Before the Cynosure»
-	[*] TheTrester: «Omiscience Of Gods»
-[/list]
+И отдельная благодарность следующим композиторам за музыку в этом моде:
+«Teardrops of Dragonfire» за авторством PFungi
+«Seahorse Scrutiny (Rebirth)» за авторством Brimston Premium
+«Dead Kingdom's Champion» за авторством Techhy
+«Unholy Finality» за авторством Brimston Premium
+«Last Battle (Ballos Mix)» за авторством DM DOKURO
+«Arsenal» за авторством TheTrester
+«Calamity before the Cynosure» за авторством theforge128
+«Ensemble of Fools (Encore Mix)» за авторством CDMusic
+«Descent Of Divinities» за авторством psykomatic
+«Omniscience Of Gods» за авторством TheTrester
+«TWISTED GARDEN [Remix]» за авторством Kuudray

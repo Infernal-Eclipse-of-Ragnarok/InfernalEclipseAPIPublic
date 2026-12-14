@@ -23,7 +23,7 @@ Items: {
 		'''
 	UnrelentingTorment.Tooltip:
 		'''
-		施加10%召唤标记伤害
+		施加12%召唤标记伤害
 		{$Mods.CatalystMod.Tooltips.WhipTooltip}
 		释放出一连串异世鬼爪撕裂敌人
 		'''
@@ -42,5 +42,5 @@ Items: {
 ArmorSetBonus.IntergelacticRanged:
 	'''
 	造成远程伤害会召唤10%伤害的星辰
-	你的攻击会造成星辉凋亡减益，并使你免疫该减益
+	你的攻击会造成[cbuff:CatalystMod/AstralBlight]减益，并使你免疫该减益
 	'''

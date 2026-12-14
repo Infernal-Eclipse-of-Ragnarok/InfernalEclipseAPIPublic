@@ -11,6 +11,7 @@ using InfernalEclipseAPI.Content.Items.Materials;
 using NoxusBoss.Content.Items;
 using NoxusBoss.Content.Tiles;
 using CalamityMod.Items.Placeables;
+using InfernalEclipseAPI.Content.Items.Other;
 
 namespace InfernalEclipseAPI.Content.Items.Weapons.Nameless.NebulaGigabeam
 {
@@ -20,7 +21,8 @@ namespace InfernalEclipseAPI.Content.Items.Weapons.Nameless.NebulaGigabeam
     {
         public override void SetDefaults()
         {
-            Item.width = Item.height = 54;
+            Item.width = 76;
+            Item.height = 38;
             Item.damage = 6000;
             Item.DamageType = MythicMagic.Instance;
             Item.useTime = 200;
@@ -66,8 +68,8 @@ namespace InfernalEclipseAPI.Content.Items.Weapons.Nameless.NebulaGigabeam
             CreateRecipe()
                 .AddIngredient<ChaosBlaster>()
                 .AddIngredient<PrimordialOrchid>(5)
-                .AddIngredient<MetallicChunk>()
                 .AddIngredient<Rock>()
+                .AddCondition(SpellbookGatedRecipe.ConstructRecipeCondition(out Func<bool> condition), condition)
                 .AddTile<StarlitForgeTile>()
                 .Register();
         }

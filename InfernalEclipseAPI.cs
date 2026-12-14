@@ -2,6 +2,8 @@ global using Terraria;
 global using Terraria.ModLoader;
 global using Terraria.ID;
 global using System;
+global using static System.MathF;
+global using static Microsoft.Xna.Framework.MathHelper;
 global using LumUtils = Luminance.Common.Utilities.Utilities;
 using Microsoft.Xna.Framework;
 using Terraria.DataStructures;
@@ -24,7 +26,17 @@ using InfernalEclipseAPI.Core.Utils;
 using CalamityMod.World;
 using Terraria.GameContent.Creative;
 using static Terraria.GameContent.Creative.CreativePowers;
+using System.Runtime.CompilerServices;
+using NoxusBoss.Core.SolynEvents;
+using InfernumMode.Core.TrackedMusic;
+using InfernalEclipseAPI.Content.DifficultyOverrides.Calamity.Infernum.ProvidenceOverrides;
+using Microsoft.Xna.Framework.Media;
+using ReLogic.Content;
+using InfernalEclipseAPI.Core.Configs;
+using Terraria.UI.Chat;
+using InfernalEclipseAPI.Core.ChatTags;
 
+[assembly: InternalsVisibleTo("HomewardRagnarok")]
 namespace InfernalEclipseAPI
 {
     public enum InfernalEclipseMessageType : byte
@@ -33,25 +45,21 @@ namespace InfernalEclipseAPI
         TriggerScytheCharge = 2,
         ThoriumEmpowerment = 3,
         ToggleRagnarok = 4,
-        SyncRagnarokState = 5
+        SyncRagnarokState = 5,
+        MarsMultiplayerSync = 6
     }
+
     public partial class InfernalEclipseAPI : Mod
 	{
+        internal static SymbolTracker symbolTracker;
+
         public static ModKeybind SubpaceBoostHotkey;
         public static ModKeybind ItemAbility;
 
-        public static bool FargosDLCEnabled
-        {
-            get
-            {
-                if (ModLoader.TryGetMod("FargowiltasCrossMod", out Mod fargoDLC))
-                    return true;
-                return false;
-            }
-        }
-
         public static InfernalEclipseAPI Instance;
         public InfernalEclipseAPI() => Instance = this;
+
+        public const string ProvidenceNightPath = "InfernalEclipseAPI/Assets/Music/ProvidenceNight";
 
         public static int WhiteFlareType = 0;
         private bool _hijackInteraction;
@@ -60,6 +68,23 @@ namespace InfernalEclipseAPI
         {
             DifficultyManagementSystem.DisableDifficultyModes = false;
 
+            symbolTracker = new SymbolTracker();
+
+            TrackedMusicLoader();
+
+            if (InfernalConfig.Instance.ThoriumBalanceChangess)
+            {
+                if (InfernalCrossmod.ThoriumRework.Loaded)
+                {
+                    ThoriumHelheimConfigSetup.DisableItemReworks();
+                }
+
+                if (InfernalCrossmod.CalBardHealer.Loaded)
+                {
+                    CalBardHealerConfigSetup.DisableGenItemBalance();
+                }
+            }
+            
             if (InfernalConfig.Instance.AutomatedConfigSetup)
             {
                 string cfgDir = Path.Combine(Main.SavePath, "ModConfigs");
@@ -95,6 +120,8 @@ namespace InfernalEclipseAPI
 
             SubpaceBoostHotkey = KeybindLoader.RegisterKeybind(this, Language.GetOrRegister("Mods.InfernalEclipseAPI.KeyBindName.SubspaceBoostHotkey").ToString(), "G");
             ItemAbility = KeybindLoader.RegisterKeybind(this, Language.GetOrRegister("Mods.InfernalEclipseAPI.KeyBindName.ItemAbility").ToString(), "C");
+
+            ChatManager.Register<ChaosConstructChatTag>("IELuxTag");
 
             AchievementUpdateHandler = typeof(InfernumMode.Core.GlobalInstances.Players.AchievementPlayer).GetMethod("ExtraUpdateHandler", BindingFlags.Static | BindingFlags.NonPublic);
 
@@ -145,10 +172,9 @@ namespace InfernalEclipseAPI
 
         public override void PostSetupContent()
         {
-            if (ModLoader.TryGetMod("CalamityMod", out Mod calamity))
-            {
-                //BossRushInjection(calamity);
-            }
+            RegisterProvidenceNightTrackedSong();
+
+            TrackedMusicManager.TrackInformation[ProvidenceNightPath] = new ProvidenceNightTrackedMusic();
 
             #region Forced Menu Theme
             if (InfernalConfig.Instance.ForceMenu)
@@ -253,6 +279,46 @@ namespace InfernalEclipseAPI
                 return;
         }
 
+        public static void TrackedMusicLoader()
+        {
+            if (!TrackedMusicManager.CustomTrackPaths.Contains(ProvidenceNightPath))
+                TrackedMusicManager.CustomTrackPaths.Add(ProvidenceNightPath);
+        }
+
+        private static void RegisterProvidenceNightTrackedSong()
+        {
+            int musicSlot = MusicLoader.GetMusicSlot(ProvidenceNightPath);
+
+            if (TrackedMusicManager.CustomTracks.ContainsKey(musicSlot))
+                return;
+
+            string fileName = "Assets/Music/ProvidenceNight.ogg";
+            string diskPath = AssetPathHelper.CleanPath($"{TrackedMusicManager.MusicDirectory}/{ProvidenceNightPath}.ogg");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(diskPath));
+
+            if (!File.Exists(diskPath))
+            {
+                using Stream input = Instance.GetFileStream(fileName, true);
+                using FileStream output = File.Create(diskPath);
+                input.CopyTo(output);
+            }
+
+            if (TrackedMusicManager.SongConstructor is null)
+            {
+                TrackedMusicManager.SongConstructor = typeof(Song).GetConstructor(
+                    LumUtils.UniversalBindingFlags,
+                    [typeof(string), typeof(string)]
+                );
+            }
+
+            TrackedMusicManager.CustomTrackDiskPositions[musicSlot] = diskPath;
+            TrackedMusicManager.TracksThatDontUseTerrariasSystem.Add(musicSlot);
+
+            TrackedMusicManager.CustomTracks[musicSlot] =
+                (Song)TrackedMusicManager.SongConstructor.Invoke([diskPath, ProvidenceNightPath]);
+        }
+
         MethodInfo AchievementUpdateHandler;
 
         public override void HandlePacket(BinaryReader reader, int whoAmI)
@@ -303,7 +369,7 @@ namespace InfernalEclipseAPI
 
                 case InfernalEclipseMessageType.ToggleRagnarok:
                     {
-                        Player player = reader.ReadByte() > -1 && reader.ReadByte() < Main.maxPlayers && Main.player[reader.ReadByte()].active && !Main.player[reader.ReadByte()].dead && !Main.player[reader.ReadByte()].ghost ? Main.player[reader.ReadByte()] : null;
+                        Player player = reader.ReadByte() < Main.maxPlayers && Main.player[reader.ReadByte()].active && !Main.player[reader.ReadByte()].dead && !Main.player[reader.ReadByte()].ghost ? Main.player[reader.ReadByte()] : null;
 
                         if (Main.netMode == NetmodeID.Server)
                         {
@@ -368,6 +434,13 @@ namespace InfernalEclipseAPI
 
                         break;
                     }
+
+                case InfernalEclipseMessageType.MarsMultiplayerSync:
+                    if (Main.netMode == NetmodeID.Server)
+                    {
+                        WrathPacketHandler.SetMarsCombatEvent();
+                    }
+                    break;
             }
 
             //int npcIndex = reader.ReadInt32();
@@ -379,6 +452,16 @@ namespace InfernalEclipseAPI
             //{
             //    Logger.Debug("Didnt find methodinfo for achievement update handler!");
             //}
+        }
+    }
+
+    [JITWhenModsEnabled("NoxusBoss")]
+    [ExtendsFromMod("NoxusBoss")]
+    public static class WrathPacketHandler
+    {
+        public static void SetMarsCombatEvent()
+        {
+            MarsCombatEvent.MarsBeingSummoned = true;
         }
     }
 }

@@ -11,8 +11,8 @@ using CalamityMod.Items.Materials;
 using CalamityMod.Tiles.Furniture.CraftingStations;
 using InfernalEclipseAPI.Core.Systems;
 using InfernalEclipseAPI.Core.Players;
-using CalamityMod;
 using Microsoft.Xna.Framework.Input;
+using InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific;
 
 namespace InfernalEclipseAPI.Content.Items.Accessories.ExoSights
 {
@@ -31,7 +31,7 @@ namespace InfernalEclipseAPI.Content.Items.Accessories.ExoSights
             Item.width = 44;
             Item.height = 36;
             Item.value = CalamityGlobalItem.RarityVioletBuyPrice;
-            Item.rare = ModContent.RarityType<BurnishedAuric>();
+            Item.rare = ModContent.RarityType<ExoticRainbow>();
             Item.accessory = true;
             Item.defense = 3;
         }
@@ -103,8 +103,7 @@ namespace InfernalEclipseAPI.Content.Items.Accessories.ExoSights
             sotsPlayer.CritVoidsteal += 1.25f;
             sotsPlayer.CritManasteal += 5 + Main.rand.Next(4);
             sotsPlayer.CritCurseFire = true;
-
-            //Inferno Lord is handled in a global item
+            player.GetModPlayer<InfernalPlayer>().bagOfCharms = true;
         }
 
         public override void ModifyTooltips(List<TooltipLine> tooltips)
@@ -113,14 +112,14 @@ namespace InfernalEclipseAPI.Content.Items.Accessories.ExoSights
             {
                 if (InfernalCrossmod.SOTSBardHealer.Loaded)
                 {
-                    tooltips.Add(new(Mod, "ItemInfo", Language.GetTextValue("Mods.InfernalEclipseAPI.Items.ExoSights.SOTSBardHealerTooltip")));
+                    tooltips.Add(new(Mod, "ItemInfo", Language.GetTextValue("Mods.InfernalEclipseAPI.Items.ExoSights.SOTSBardHealerTooltip", SOTSGlobalItem.GetReticleCritBonus(Main.LocalPlayer))));
                 }
                 else
-                    tooltips.Add(new(Mod, "ItemInfo", Language.GetTextValue("Mods.InfernalEclipseAPI.Items.ExoSights.ThoriumTooltip")));
+                    tooltips.Add(new(Mod, "ItemInfo", Language.GetTextValue("Mods.InfernalEclipseAPI.Items.ExoSights.ThoriumTooltip", SOTSGlobalItem.GetReticleCritBonus(Main.LocalPlayer))));
             }
             else
             {
-                tooltips.Add(new(Mod, "ItemInfo", Language.GetTextValue("Mods.InfernalEclipseAPI.Items.ExoSights.DefaultTooltip")));
+                tooltips.Add(new(Mod, "ItemInfo", Language.GetTextValue("Mods.InfernalEclipseAPI.Items.ExoSights.DefaultTooltip", SOTSGlobalItem.GetReticleCritBonus(Main.LocalPlayer))));
             }
 
             //tooltips.Add(new TooltipLine(Mod, "Lore", Language.GetTextValue("Mods.InfernalEclipseAPI.Items.ExoSights.Lore")) { OverrideColor = Color.MediumPurple });
@@ -147,7 +146,7 @@ namespace InfernalEclipseAPI.Content.Items.Accessories.ExoSights
             exoSights.AddIngredient<FocusReticle>();
 
             if (ModLoader.TryGetMod("ThoriumMod", out Mod thorium))
-                exoSights.AddIngredient(thorium.Find<ModItem>("InfernoLordsFocus"));
+                exoSights.AddIngredient(thorium.Find<ModItem>("BeholderGaze"));
 
             exoSights.AddIngredient<ExoPrism>(8);
             exoSights.AddTile<DraedonsForge>();

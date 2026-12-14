@@ -1,3 +1,8 @@
+Buffs: {
+	NinjaBuff.Description: Throwing velocity is increased by 20%, and throwing critical strike chance increased by 10%
+	BloodRush.Description: 15% increased mining speed
+}
+
 Items: {
 	CapeoftheSurvivor: {
 		DisplayName: Cape of the Survivor
@@ -39,6 +44,29 @@ Items: {
 		Tooltip: "'Charged with the essence of many souls'"
 	}
 
+	MasterMarksmansScouter.Tooltip:
+		'''
+		'Gun powder will cull the weak'
+		The nearest enemy is scouted and takes 10% more damage from all sources
+		Your ranged damage applies cursed flames to enemies
+		'''
+	AssassinsGuard.Tooltip:
+		'''
+		16% increased ranged damage
+		15% increased ranged critical strike chance
+		25% decreased chance to consume ammo
+		'''
+
+	Kinetoscythe: {
+		DisplayName: Kineto-scythe
+		Tooltip:
+			'''
+			Rapidly spins a high tech scythe all around you
+			<right> to generate a stationary spinning energy scythe
+			Spin the scythe while the energy scythe is active to make it home onto enemies 
+			'''
+	}
+
 	BlackMIDI: {
 		DisplayName: Black MIDI
 		Tooltip:
@@ -48,19 +76,25 @@ Items: {
 			'''
 	}
 
+	DreamCatcher: {
+		DisplayName: Dream Catcher
+		Tooltip:
+			'''
+			Summons up to one dream catcher at the cursor's location
+			Staying within the dream catcher will heal you for 20% of max life if you take fatal damage
+			Revived players will have temporarily reduced stats and will be unable to revive again for 2 minutes
+			'To catch and cradle the hopes of the world...'
+			'''
+	}
+
 	HereticBreaker: {
 		DisplayName: Heretic Breaker
 		Tooltip: Steals 3 life
 	}
 
-	NinjaEmblem: {
-		DisplayName: Hero Emblem
-		Tooltip:
-			'''
-			5% increased damage
-			2% increased critical strike chance
-			5% increased attack speed
-			'''
+	ShroomachineGun: {
+		DisplayName: Shroomachine Gun
+		Tooltip: "{$CommonItemTooltip.PercentChanceToSaveAmmo}"
 	}
 
 	CrystalHoney: {
@@ -133,6 +167,15 @@ Items: {
 		Tooltip: 10% increased throwing damage
 	}
 
+	BronzeGreaves: {
+		DisplayName: Bronze Greaves
+		Tooltip:
+			'''
+			10% increased throwing damage
+			10% increased movement speed
+			'''
+	}
+
 	PlagueDoctorsMask: {
 		DisplayName: Plague Doctor's Mask
 		Tooltip:
@@ -168,7 +211,7 @@ Items: {
 		DisplayName: Fungus Cap
 		Tooltip:
 			'''
-			5% increased throwing damage
+			10% increased throwing damage
 			33% chance to not consume throwing items
 			Increases your maximum technique points by 1
 			'''
@@ -176,10 +219,35 @@ Items: {
 
 	FungusGuard: {
 		DisplayName: Fungus Guard
+		Tooltip: 10% increased throwing damage
+	}
+
+	HallowedGuise: {
+		DisplayName: Hallowed Guise
 		Tooltip:
 			'''
 			10% increased throwing damage
-			5% increased throwing weapon speed
+			8% increased throwing critical strike chance
+			'''
+	}
+
+	LichCarapace: {
+		DisplayName: Lich's Carapace
+		Tooltip:
+			'''
+			'Embrace death...'
+			15% increased throwing damage
+			30% increased throwing velocity
+			'''
+	}
+
+	LichTalon: {
+		DisplayName: Lich's Talons
+		Tooltip:
+			'''
+			'Embrace death...'
+			10% increased throwing damage
+			10% increased throwing critical strike chance
 			'''
 	}
 
@@ -194,13 +262,23 @@ Items: {
 			'''
 	}
 
+	ShadeMasterGarb: {
+		DisplayName: Shade Master's Garb
+		Tooltip:
+			'''
+			'Live in the shadows and strike with precision'
+			15% increased throwing damage
+			30% increased throwing velocity
+			'''
+	}
+
 	ShadeMasterTreads: {
 		DisplayName: Shade Master's Treads
 		Tooltip:
 			'''
 			'Live in the shadows and strike with precision'
 			10% increased throwing damage
-			20% increased throwing weapon critical strike chance
+			15% increased throwing weapon critical strike chance
 			15% increased movement speed
 			'''
 	}
@@ -209,7 +287,7 @@ Items: {
 		DisplayName: White Dwarf Mask
 		Tooltip:
 			'''
-			10% increased throwing damage
+			15% increased throwing damage
 			33% chance to not consume throwing items
 			Increases your maximum technique points by 2
 			'''
@@ -220,7 +298,6 @@ Items: {
 		Tooltip:
 			'''
 			10% increased throwing damage
-			15% increased throwing weapon speed
 			30% increased throwing weapon velocity
 			'''
 	}
@@ -318,42 +395,6 @@ Items: {
 			'''
 	}
 
-	FallenPaladinFaceguard: {
-		DisplayName: Fallen Paladin's Faceguard
-		Tooltip:
-			'''
-			10% decreased non-radiant damage
-			10% increased radiant damage
-			3% increased radiant critical strike chance
-			Life regeneration rate increased
-			'''
-	}
-
-	FallenPaladinCuirass: {
-		DisplayName: Fallen Paladin's Cuirass
-		Tooltip:
-			'''
-			20% decreased non-radiant damage
-			20% increased radiant damage
-			8% increased radiant critical strike chance
-			15% increased damage reduction
-			Healing spells will heal an additional 2 life
-			'''
-	}
-
-	FallenPaladinGreaves: {
-		DisplayName: Fallen Paladin's Greaves
-		Tooltip:
-			'''
-			15% decreased non-radiant damage
-			15% increased radiant damage
-			4% increased radiant critical strike chance
-			15% decreased mana cost
-			20% increased movement speed
-			Healing spells will heal an additional 1 life
-			'''
-	}
-
 	WhisperingHood: {
 		DisplayName: Whispering Hood
 		Tooltip:
@@ -389,6 +430,71 @@ Items: {
 			'''
 	}
 
+	DreamWeaversHelmet: {
+		DisplayName: Dream Weaver's Helmet
+		Tooltip:
+			'''
+			'Bind the enemies of your future in temporal agony'
+			Corrupts your radiant powers
+			45% decreased non-radiant damage
+			45% increased radiant damage
+			36% increased radiant critical strike chance
+			Maximum mana increased by 20
+			'''
+	}
+
+	DreamWeaversHood: {
+		DisplayName: Dream Weaver's Hood
+		Tooltip:
+			'''
+			'Manifest your dearest dreams through your allies'
+			25% decreased non-radiant damage
+			30% increased radiant damage
+			16% increased radiant critical strike chance
+			35% decreased mana cost
+			Massively increased mana regeneration
+			Maximum mana increased by 60
+			Healing spells will heal an additional 6 life
+			'''
+	}
+
+	DreamWeaversTabard: {
+		DisplayName: Dream Weaver's Tabard
+		Tooltip:
+			'''
+			25% decreased non-radiant damage
+			25% increased radiant damage
+			14% increased radiant critical strike chance
+			20% decreased mana cost
+			Massively increased mana regeneration
+			Healing spells will heal an additional 2 life
+			'''
+	}
+
+	TideTurnersGaze: {
+		DisplayName: Tide Turner's Depth-Crown
+		Tooltip:
+			'''
+			'Unleash aquatic wrath upon your foes'
+			35% increased throwing damage
+			50% chance not to consume thrown items
+			Increases your maximum technique points by 2
+			Throwing damage briefly increases the damage the enemy takes by 10%
+			Produces a floating globule every 1 second
+			Every globule makes your next attack a mini-crit, if it does not crit
+			'''
+	}
+
+	TideTurnerBreastplate: {
+		DisplayName: Tide Turner's Depth-Guard
+		Tooltip:
+			'''
+			15% increased melee & throwing damage
+			10% increased melee speed
+			16% increased melee & throwing critical strike chance
+			'''
+	}
+
 	TideTurnerGreaves: {
 		DisplayName: Tide Turner's Depth-Walkers
 		Tooltip:
@@ -406,4 +512,62 @@ Items: {
 		Increases your max number of minions and sentries by 2
 		Increases minion knockback
 		'''
+	CursedFlailCore.Tooltip:
+		'''
+		Flail weapons on first hit release a cursed spike ball
+		Further hits have a chance to release more cursed spike balls
+		Cursed spike balls apply cursed flames to damaged enemies
+		'''
+	VileFlailCore.Tooltip:
+		'''
+		Flail weapons on first hit release a vile spike ball
+		Further hits have a chance to release more vile spike balls
+		Vile spike balls apply ichor to damaged enemies
+		'''
+	IronFlailCore.Tooltip:
+		'''
+		Flail weapons on first hit release a rolling spike ball
+		Further hits have a chance to release more rolling spike balls
+		'''
+	BloomingShield.Tooltip:
+		'''
+		You constantly generate a 20 life shield
+		Healing spells will heal an additional 1 life, 2 if at max shield
+		When out of combat, your life recovery will increase up to 5 over time
+		'''
+	AstroBeetleHusk.Tooltip:
+		'''
+		Damage taken reduced by 5%
+		You constantly generate a 50 life shield
+		'''
+}
+
+ThrowerTechniques: {
+	Decoy: {
+		DisplayName: Decoy
+		Description:
+			'''
+			Call in an enemy decoy and gain increased attack speed for a second
+			The decoy will attempt to grab the attention of nearby enemies
+			'''
+	}
+
+	BloodLotus: {
+		DisplayName: Blood Lotus
+		Description:
+			'''
+			Stop in place and release a torrent of knives at the nearest enemy
+			Every knife heals you up to 10% of the damage dealt
+			The torrent grants the player 100 defence but fades on taking damage
+			'''
+	}
+
+	SmokeBomb: {
+		DisplayName: Smoke Bomb
+		Description:
+			'''
+			Release a smoke bomb
+			Smoke bombs briefly grant you damage immunity and increased attack speed for 2 seconds
+			'''
+	}
 }

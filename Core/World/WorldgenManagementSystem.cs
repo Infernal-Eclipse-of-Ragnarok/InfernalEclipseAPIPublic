@@ -1,9 +1,16 @@
 ﻿using System.Collections.Generic;
+using InfernalEclipseAPI.Core.Configs;
 using InfernalEclipseAPI.Core.Systems;
 using Microsoft.Xna.Framework;
+using SOTS.Items.AbandonedVillage;
+using SOTS.Items.Fragments;
+using SOTS.Items.Invidia;
+using SOTS.Items.Planetarium.FromChests;
+using SOTS.Items.Planetarium.Furniture;
 using SOTS.WorldgenHelpers;
 using Terraria.GameContent.Generation;
 using Terraria.WorldBuilding;
+using ThoriumMod.NPCs;
 
 namespace InfernalEclipseAPI.Core.World
 {
@@ -19,11 +26,22 @@ namespace InfernalEclipseAPI.Core.World
 
         public override void PostWorldGen()
         {
-            for (int chestIndex = 0; chestIndex < Main.maxChests; chestIndex++)
+            if (InfernalConfig.Instance.BossKillCheckOnOres)
             {
-                Chest chest = Main.chest[chestIndex];
-                if (chest != null)
+                if (InfernalCrossmod.SOTS.Loaded)
                 {
+                    SOTSWorldGenModifications.EmeraldGemChestNoHellstone();
+                    SOTSWorldGenModifications.InvidiaChestHealingPotionNerf();
+                    SOTSWorldGenModifications.ReplaceBlinkPackInSpecialChests();
+                }
+
+                for (int chestIndex = 0; chestIndex < Main.maxChests; chestIndex++)
+                {
+                    Chest chest = Main.chest[chestIndex];
+
+                    if (chest is null)
+                        continue;
+
                     bool isContainer1 = Main.tile[chest.x, chest.y].TileType == TileID.Containers;
                     bool isGoldChest = isContainer1 && (Main.tile[chest.x, chest.y].TileFrameX == 36 || Main.tile[chest.x, chest.y].TileFrameX == 2 * 36); // Includes Locked Gold Chests
 
@@ -40,12 +58,21 @@ namespace InfernalEclipseAPI.Core.World
                             }
                         }
                     }
-                }
-            }
 
-            if (InfernalCrossmod.SOTS.Loaded)
-            {
-                SOTSWorldGenModifications.EmeraldGemChestNoHellstone();
+                    // Replace ANY Hellstone bars in ANY chest with just hellstone ore.
+                    for (int slot = 0; slot < Chest.maxItems; slot++)
+                    {
+                        Item item = chest.item[slot];
+
+                        if (item.type == ItemID.HellstoneBar)
+                        {
+                            int bars = item.stack;
+
+                            item.SetDefaults(ItemID.Hellstone);
+                            item.stack = bars * 3; // optional conversion ratio
+                        }
+                    }
+                }
             }
         }
     }
@@ -87,6 +114,76 @@ namespace InfernalEclipseAPI.Core.World
 
                     item.SetDefaults(replacement);
                     item.stack = 6;
+                }
+            }
+        }
+
+        public static void InvidiaChestHealingPotionNerf()
+        {
+            ushort invidiaChestTileType = (ushort)ModContent.TileType<InvidiaChestTile>();
+            ushort ruinedChestTileType = (ushort)ModContent.TileType<RuinedChestTile>();
+            ushort gulaVaultTileType = (ushort)ModContent.TileType<GulaVaultTile>();
+
+            for (int i = 0; i < Main.maxChests; i++)
+            {
+                Chest chest = Main.chest[i];
+                if (chest == null)
+                    continue;
+
+                Tile tile = Main.tile[chest.x, chest.y];
+                if (tile == null || (tile.TileType != invidiaChestTileType && tile.TileType != ruinedChestTileType && tile.TileType != gulaVaultTileType))
+                    continue;
+
+                for (int slot = 0; slot < chest.item.Length; slot++)
+                {
+                    Item item = chest.item[slot];
+                    if (item == null || item.type != ItemID.GreaterHealingPotion)
+                        continue;
+
+                    int stack = item.stack;
+                    item.SetDefaults(ItemID.HealingPotion);
+                    item.stack = stack;
+                }
+            }
+        }
+
+        public static void ReplaceBlinkPackInSpecialChests()
+        {
+            int blinkPackType = ModContent.ItemType<BlinkPack>();
+            int replacementType = ModContent.ItemType<FragmentOfChaos>();
+
+            for (int chestIndex = 0; chestIndex < Main.maxChests; chestIndex++)
+            {
+                Chest chest = Main.chest[chestIndex];
+                if (chest is null)
+                    continue;
+
+                int x = chest.x;
+                int y = chest.y;
+
+                if (!WorldGen.InWorld(x, y, 1))
+                    continue;
+
+                Tile tile = Framing.GetTileSafely(x, y);
+                ushort tileType = tile.TileType;
+
+                bool validChest =
+                    tileType == ModContent.TileType<LockedStrangeChest>() ||
+                    tileType == ModContent.TileType<LockedSkywareChest>() ||
+                    tileType == ModContent.TileType<LockedMeteoriteChest>();
+
+                if (!validChest)
+                    continue;
+
+                for (int slot = 0; slot < Chest.maxItems; slot++)
+                {
+                    Item item = chest.item[slot];
+
+                    if (item == null || item.IsAir || item.type != blinkPackType)
+                        continue;
+
+                    item.SetDefaults(replacementType);
+                    item.stack = 3;
                 }
             }
         }

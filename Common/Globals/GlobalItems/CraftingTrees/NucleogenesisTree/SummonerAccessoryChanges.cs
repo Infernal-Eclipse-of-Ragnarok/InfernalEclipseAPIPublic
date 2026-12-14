@@ -2,37 +2,16 @@
 using CalamityMod.Items.Accessories;
 using Terraria.Localization;
 using System.Collections.Generic;
+using InfernalEclipseAPI.Core.Configs;
+using ThoriumMod.Items.SummonItems;
+using ThoriumMod.Projectiles.Minions;
+using InfernalEclipseAPI.Core.Systems;
 
 namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
 {
     public class SummonerAccessoryChanges : GlobalItem
     {
-        private Mod thorium
-        {
-            get
-            {
-                ModLoader.TryGetMod("ThoriumMod", out Mod thor);
-                return thor;
-            }
-        }
-
-        private Mod sots
-        {
-            get
-            {
-                ModLoader.TryGetMod("SOTS", out Mod sots);
-                return sots;
-            }
-        }
-
-        private Mod clamity
-        {
-            get
-            {
-                ModLoader.TryGetMod("Clamity", out Mod clam);
-                return clam;
-            }
-        }
+        private static Mod Thorium => InfernalCrossmod.Thorium.Loaded ? InfernalCrossmod.Thorium.Mod : null;
 
         public override void UpdateAccessory(Item item, Player player, bool hideVisual)
         {
@@ -47,14 +26,14 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
             //    --player.maxTurrets;
             //}
 
-            if (sots != null && thorium != null)
+            if (InfernalCrossmod.SOTS.Loaded && Thorium != null)
             {
-                ModItem scryingGlass = thorium.Find<ModItem>("ScryingGlass");
-                ModItem necroticSkull = thorium.Find<ModItem>("NecroticSkull");
-                ModItem cystralScorpion = thorium.Find<ModItem>("CrystalScorpion");
-                ModItem fortressGenerator = sots.Find<ModItem>("FortressGenerator");
-                ModItem steamkeeperWatch = thorium.Find<ModItem>("SteamkeeperWatch");
-                ModItem yumasPendant = thorium.Find<ModItem>("YumasPendant");
+                //ModItem scryingGlass = thorium.Find<ModItem>("ScryingGlass");
+                ModItem necroticSkull = Thorium.Find<ModItem>("NecroticSkull");
+                ModItem cystralScorpion = Thorium.Find<ModItem>("CrystalScorpion");
+                //ModItem fortressGenerator = sots.Find<ModItem>("FortressGenerator");
+                ModItem steamkeeperWatch = Thorium.Find<ModItem>("SteamkeeperWatch");
+                //ModItem yumasPendant = thorium.Find<ModItem>("YumasPendant");
 
                 if (item.ModItem != null &&
                     item.ModItem.Mod.Name == "SOTS" &&
@@ -70,13 +49,13 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                 {
                     //scryingGlass.UpdateAccessory(player, hideVisual);
                     //--player.maxTurrets;
-                    necroticSkull.UpdateAccessory(player, hideVisual);
-                    --player.maxMinions;
-                    --player.maxTurrets;
+                    //necroticSkull.UpdateAccessory(player, hideVisual);
+                    //--player.maxMinions;
+                    //--player.maxTurrets;
 
-                    if (clamity != null)
+                    if (InfernalCrossmod.Clamity.Loaded)
                     {
-                        ModItem cyanPearl = clamity.Find<ModItem>("CyanPearl");
+                        ModItem cyanPearl = InfernalCrossmod.Clamity.Mod.Find<ModItem>("CyanPearl");
                         cyanPearl.UpdateAccessory(player, hideVisual);
                         ref StatModifier local = ref player.GetDamage(DamageClass.Summon);
                         local -= 0.07f;
@@ -84,16 +63,18 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
 
                     player.lifeRegen -= 2;
                     player.hasPaladinShield = false;
-                    ref StatModifier local2 = ref player.GetDamage(DamageClass.Generic);
-                    local2 -= 0.1f;
+                    player.GetDamage(DamageClass.Generic) -= 0.1f;
+
+                    steamkeeperWatch.UpdateAccessory(player, hideVisual);
+                    //player.GetDamage(DamageClass.Summon) -= 0.1f;
                 }
 
                 if (item.type == ModContent.ItemType<StatisBlessing>())
                 {
                     //scryingGlass.UpdateAccessory(player, hideVisual);
                     //--player.maxTurrets;
-                    //necroticSkull.UpdateAccessory(player, hideVisual);
-                    //--player.maxMinions;
+                    necroticSkull.UpdateAccessory(player, hideVisual);
+                    --player.maxMinions;
                     cystralScorpion.UpdateAccessory(player, hideVisual);
                     //fortressGenerator.UpdateAccessory(player, hideVisual);
                     //player.lifeRegen -= 2;
@@ -110,8 +91,8 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                 {
                     //scryingGlass.UpdateAccessory(player, hideVisual);
                     //--player.maxTurrets;
-                    //necroticSkull.UpdateAccessory(player, hideVisual);
-                    //--player.maxMinions;
+                    necroticSkull.UpdateAccessory(player, hideVisual);
+                    --player.maxMinions;
                     cystralScorpion.UpdateAccessory(player, hideVisual);
                     //fortressGenerator.UpdateAccessory(player, hideVisual);
                     //player.lifeRegen -= 2;
@@ -132,17 +113,16 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
 
                 if (item.type == ModContent.ItemType<StarTaintedGenerator>())
                 {
-                    steamkeeperWatch.UpdateAccessory(player, hideVisual);
-                    ref StatModifier local2 = ref player.GetDamage(DamageClass.Summon);
-                    local2 -= 0.1f;
+                    //steamkeeperWatch.UpdateAccessory(player, hideVisual);
+                    //player.GetDamage(DamageClass.Summon) -= 0.1f;
                 }
 
                 if (item.type == ModContent.ItemType<Nucleogenesis>())
                 {
                     //scryingGlass.UpdateAccessory(player, hideVisual);
                     //--player.maxTurrets;
-                    //necroticSkull.UpdateAccessory(player, hideVisual);
-                    //--player.maxMinions;
+                    necroticSkull.UpdateAccessory(player, hideVisual);
+                    --player.maxMinions;
                     cystralScorpion.UpdateAccessory(player, hideVisual);
                     //fortressGenerator.UpdateAccessory(player, hideVisual);
                     //player.lifeRegen -= 2;
@@ -150,9 +130,8 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                     //--player.maxMinions;
                     //ref StatModifier local = ref player.GetDamage(DamageClass.Generic);
                     //local -= 0.1f;
-                    steamkeeperWatch.UpdateAccessory(player, hideVisual);
-                    ref StatModifier local2 = ref player.GetDamage(DamageClass.Summon);
-                    local2 -= 0.1f;
+                    //steamkeeperWatch.UpdateAccessory(player, hideVisual);
+                    //player.GetDamage(DamageClass.Summon) -= 0.1f;
                     //yumasPendant.UpdateAccessory(player, hideVisual);
                     //ref StatModifier local3 = ref player.GetDamage(DamageClass.Summon);
                     //local3 -= 0.1f;
@@ -171,13 +150,13 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                     */
                 }
             }
-            else if (thorium != null)
+            else if (Thorium != null)
             {
-                ModItem scryingGlass = thorium.Find<ModItem>("ScryingGlass");
-                ModItem necroticSkull = thorium.Find<ModItem>("NecroticSkull");
-                ModItem cystralScorpion = thorium.Find<ModItem>("CrystalScorpion");
-                ModItem steamkeeperWatch = thorium.Find<ModItem>("SteamkeeperWatch");
-                ModItem yumasPendant = thorium.Find<ModItem>("YumasPendant");
+                //ModItem scryingGlass = thorium.Find<ModItem>("ScryingGlass");
+                ModItem necroticSkull = Thorium.Find<ModItem>("NecroticSkull");
+                ModItem cystralScorpion = Thorium.Find<ModItem>("CrystalScorpion");
+                ModItem steamkeeperWatch = Thorium.Find<ModItem>("SteamkeeperWatch");
+                //ModItem yumasPendant = thorium.Find<ModItem>("YumasPendant");
 
                 if (item.type == ModContent.ItemType<StatisBlessing>())
                 {
@@ -210,9 +189,11 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
 
                 if (item.type == ModContent.ItemType<StarTaintedGenerator>())
                 {
+                    /*
                     steamkeeperWatch.UpdateAccessory(player, hideVisual);
                     ref StatModifier local2 = ref player.GetDamage(DamageClass.Summon);
                     local2 -= 0.1f;
+                    */
                 }
 
                 if (item.type == ModContent.ItemType<Nucleogenesis>())
@@ -222,9 +203,9 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                     necroticSkull.UpdateAccessory(player, hideVisual);
                     --player.maxMinions;
                     cystralScorpion.UpdateAccessory(player, hideVisual);
-                    steamkeeperWatch.UpdateAccessory(player, hideVisual);
-                    ref StatModifier local2 = ref player.GetDamage(DamageClass.Summon);
-                    local2 -= 0.1f;
+                    //steamkeeperWatch.UpdateAccessory(player, hideVisual);
+                    //ref StatModifier local2 = ref player.GetDamage(DamageClass.Summon);
+                    //local2 -= 0.1f;
                     //yumasPendant.UpdateAccessory(player, hideVisual);
                     //ref StatModifier local3 = ref player.GetDamage(DamageClass.Summon);
                     //local3 -= 0.1f;
@@ -243,16 +224,18 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                     */
                 }
             }
-            else if (sots != null)
+            else if (InfernalCrossmod.SOTS.Loaded)
             {
                 if (item.ModItem != null &&
                     item.ModItem.Mod.Name == "SOTS" &&
                     item.ModItem.Name == "FortressGenerator")
                 {
+                    player.lifeRegen -= 2;
                     player.hasPaladinShield = false;
+                    player.GetDamage(DamageClass.Generic) -= 0.1f;
                 }
 
-                ModItem fortressGenerator = sots.Find<ModItem>("FortressGenerator");
+                //ModItem fortressGenerator = sots.Find<ModItem>("FortressGenerator");
 
                 if (item.type == ModContent.ItemType<StatisBlessing>())
                 {
@@ -310,7 +293,7 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
             if (maxTooltipIndex != -1)
             {
                 int insertIndex = maxTooltipIndex + 1;
-                TooltipLine customLine = new TooltipLine(Mod, "MergedTreeTooltip", stealthTooltip);
+                TooltipLine customLine = new(Mod, "MergedTreeTooltip", stealthTooltip);
                 if (overrideColor != default)
                     customLine.OverrideColor = overrideColor;
 
@@ -342,23 +325,24 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
             );
 
             //string scryInfo = "Pressing the 'Accessory Ability' key will toggle an increased range of view";
-            string skullInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.Skull");
+            //string skullInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.Skull");
             string scorpionInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.CrystalScorpian");
-            string fortressInfoNoThor = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.FortressNoThor");
-            string fortressInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.Fortress");
-            string watchInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.Watch");
+            //string fortressInfoNoThor = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.FortressNoThor");
+            //string fortressInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.Fortress");
+            //string watchInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.Watch");
             //string yumasInfo = "Taking damage releases a ghostly protector";
 
-            string twoMoreSentries = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.TwoSentry");
-            string threeMoreSentries = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.ThreeSentry");
+            //string oneMoreSentry = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.OneSentry");
+            //string twoMoreSentries = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.TwoSentry");
+            //string threeMoreSentries = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.ThreeSentry");
 
-            string cyanPearlInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.CyanPearl");
+            //string cyanPearlInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.CyanPearl");
 
-            string fortessOrig1 = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.FortressGenerator.OrigTooltip1");
-            string fortessOrig2 = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.FortressGenerator.OrigTooltip2");
-            string replaceInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.FortressGenerator.Replace");
+            //string fortessOrig1 = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.FortressGenerator.OrigTooltip1");
+            //string fortessOrig2 = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.FortressGenerator.OrigTooltip2");
+            //string replaceInfo = Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.FortressGenerator.Replace");
 
-            if (sots != null & thorium != null)
+            if (InfernalCrossmod.SOTS.Loaded & Thorium != null)
             {
                 //if (item.type == sots.Find<ModItem>("PlatformGenerator").Type)
                 //{
@@ -368,37 +352,14 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                 //    });
                 //}
 
-                if (item.type == sots.Find<ModItem>("FortressGenerator").Type)
-                {
-                    foreach (TooltipLine tooltip in tooltips)
-                    {
-                        if (tooltip.Text.Contains(fortessOrig1))
-                        {
-                            tooltip.Text = replaceInfo;
-                        }
-                        if (tooltip.Text.Contains(fortessOrig2))
-                        {
-                            tooltip.Text = skullInfo;
-                            tooltip.OverrideColor = new Color?(InfernalRed);
-                        }
-                    }
-                    AddTooltip(tooltips, cyanPearlInfo, InfernalRed);
-                }
-
                 if (item.type == ModContent.ItemType<StatisBlessing>())
                 {
-                    //tooltips.Add(new TooltipLine(Mod, "sentries", twoMoreSentries)
-                    //{
-                    //    OverrideColor = new Color?(InfernalRed)
-                    //});
+                    //AddTooltip(tooltips, oneMoreSentry, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "scry", scryInfo)
                     //{
                     //    OverrideColor = new Color?(InfernalRed)
                     //});
-                    //tooltips.Add(new TooltipLine(Mod, "skull", skullInfo)
-                    //{
-                    //    OverrideColor = new Color?(InfernalRed)
-                    //});
+                    NecroticSkullTooltips.Add(tooltips);
                     AddTooltip(tooltips, scorpionInfo, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "fortress", fortressInfo)
                     //{
@@ -412,18 +373,12 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
 
                 if (item.type == ModContent.ItemType<StatisCurse>())
                 {
-                    //tooltips.Add(new TooltipLine(Mod, "sentries", threeMoreSentries)
-                    //{
-                    //    OverrideColor = new Color?(InfernalRed)
-                    //});
+                    //AddTooltip(tooltips, oneMoreSentry, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "scry", scryInfo)
                     //{
                     //    OverrideColor = new Color?(InfernalRed)
                     //});
-                    //tooltips.Add(new TooltipLine(Mod, "skull", skullInfo)
-                    //{
-                    //    OverrideColor = new Color?(InfernalRed)
-                    //});
+                    NecroticSkullTooltips.Add(tooltips);
                     AddTooltip(tooltips, scorpionInfo, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "fortress", fortressInfo)
                     //{
@@ -439,39 +394,34 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                     //});
                 }
 
-                if (item.type == ModContent.ItemType<StarTaintedGenerator>())
-                {
-                    AddTooltip(tooltips, watchInfo, InfernalRed);
-                }
-
                 if (item.type == ModContent.ItemType<Nucleogenesis>())
+                {
+                    //AddTooltip(tooltips, oneMoreSentry, InfernalRed);
+                    //tooltips.Add(new TooltipLine(Mod, "scry", scryInfo)
+                    //{
+                    //    OverrideColor = new Color?(InfernalRed)
+                    //});
+                    NecroticSkullTooltips.Add(tooltips);
+                    AddTooltip(tooltips, scorpionInfo, InfernalRed);
+                    //AddTooltip(tooltips, fortressInfo, InfernalRed);
+                    //AddTooltip(tooltips, watchInfo, InfernalRed);
+                    //tooltips.Add(new TooltipLine(Mod, "yuma", yumasInfo)
+                    //{
+                    //    OverrideColor = new Color?(InfernalRed)
+                    //});
+                    //AddTooltip(tooltips, cyanPearlInfo, InfernalRed);
+                }
+            }
+            else if (Thorium != null)
+            {
+                if (item.type == ModContent.ItemType<StatisBlessing>())
                 {
                     //AddTooltip(tooltips, twoMoreSentries, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "scry", scryInfo)
                     //{
                     //    OverrideColor = new Color?(InfernalRed)
                     //});
-                    AddTooltip(tooltips, skullInfo, InfernalRed);
-                    AddTooltip(tooltips, scorpionInfo, InfernalRed);
-                    //AddTooltip(tooltips, fortressInfo, InfernalRed);
-                    AddTooltip(tooltips, watchInfo, InfernalRed);
-                    //tooltips.Add(new TooltipLine(Mod, "yuma", yumasInfo)
-                    //{
-                    //    OverrideColor = new Color?(InfernalRed)
-                    //});
-                    //AddTooltip(tooltips, cyanPearlInfo, InfernalRed);
-                }
-            }
-            else if (thorium != null)
-            {
-                if (item.type == ModContent.ItemType<StatisBlessing>())
-                {
-                    AddTooltip(tooltips, twoMoreSentries, InfernalRed);
-                    //tooltips.Add(new TooltipLine(Mod, "scry", scryInfo)
-                    //{
-                    //    OverrideColor = new Color?(InfernalRed)
-                    //});
-                    AddTooltip(tooltips, skullInfo, InfernalRed);
+                    NecroticSkullTooltips.Add(tooltips);
                     AddTooltip(tooltips, scorpionInfo, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "watch", watchInfo)
                     //{
@@ -481,12 +431,12 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
 
                 if (item.type == ModContent.ItemType<StatisCurse>())
                 {
-                    AddTooltip(tooltips, threeMoreSentries, InfernalRed);
+                    //AddTooltip(tooltips, threeMoreSentries, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "scry", scryInfo)
                     //{
                     //    OverrideColor = new Color?(InfernalRed)
                     //});
-                    AddTooltip(tooltips, skullInfo, InfernalRed);
+                    NecroticSkullTooltips.Add(tooltips);
                     AddTooltip(tooltips, scorpionInfo, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "watch", watchInfo)
                     //{
@@ -498,21 +448,16 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                     //});
                 }
 
-                if (item.type == ModContent.ItemType<StarTaintedGenerator>())
-                {
-                    AddTooltip(tooltips, watchInfo, InfernalRed);
-                }
-
                 if (item.type == ModContent.ItemType<Nucleogenesis>())
                 {
-                    AddTooltip(tooltips, threeMoreSentries, InfernalRed);
+                    //AddTooltip(tooltips, threeMoreSentries, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "scry", scryInfo)
                     //{
                     //    OverrideColor = new Color?(InfernalRed)
                     //});
-                    AddTooltip(tooltips, skullInfo, InfernalRed);
+                    NecroticSkullTooltips.Add(tooltips);
                     AddTooltip(tooltips, scorpionInfo, InfernalRed);
-                    AddTooltip(tooltips, watchInfo, InfernalRed);
+                    //AddTooltip(tooltips, watchInfo, InfernalRed);
                     //tooltips.Add(new TooltipLine(Mod, "yuma", yumasInfo)
                     //{
                     //    OverrideColor = new Color?(InfernalRed)
@@ -520,47 +465,58 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                     //AddTooltip(tooltips, cyanPearlInfo, InfernalRed);
                 }
             }
-            else if (sots != null)
-            {
-                //if (item.type == ModContent.ItemType<StatisBlessing>())
-                //{
-                //    tooltips.Add(new TooltipLine(Mod, "sentries", twoMoreSentries)
-                //    {
-                //        OverrideColor = new Color?(InfernalRed)
-                //    });
-                //    tooltips.Add(new TooltipLine(Mod, "fortress", fortressInfoNoThor)
-                //    {
-                //        OverrideColor = new Color?(NoThorYellow)
-                //    });
-                //}
+        }
+    }
 
-                if (item.type == sots.Find<ModItem>("FortressGenerator").Type)
+    [JITWhenModsEnabled("ThoriumMod")]
+    [ExtendsFromMod("ThoriumMod")]
+    public static class NecroticSkullTooltips
+    {
+        public static void Add(List<TooltipLine> tooltips)
+        {
+            int maxTooltipIndex = -1;
+            int maxNumber = -1;
+
+            for (int i = 0; i < tooltips.Count; i++)
+            {
+                if (tooltips[i].Mod == "Terraria" && tooltips[i].Name.StartsWith("Tooltip"))
                 {
-                    foreach (TooltipLine tooltip in tooltips)
+                    if (int.TryParse(tooltips[i].Name.Substring(7), out int num) && num > maxNumber)
                     {
-                        if (tooltip.Text.Contains(fortessOrig1))
-                        {
-                            tooltip.Text = replaceInfo;
-                        }
-                        if (tooltip.Text.Contains(fortessOrig2))
-                        {
-                            tooltip.Text = cyanPearlInfo;
-                            tooltip.OverrideColor = new Color?(InfernalRed);
-                        }
+                        maxNumber = num;
+                        maxTooltipIndex = i;
                     }
                 }
+            }
 
-                if (item.type == ModContent.ItemType<Nucleogenesis>())
+            // If found, insert a new TooltipLine right after it with the desired color
+            if (maxTooltipIndex != -1)
+            {
+                Player localPlayer = Main.LocalPlayer;
+                int index = maxTooltipIndex + 1;
+
+                Color color = new Color(200, 125, byte.MaxValue) * (Main.mouseTextColor / (float)byte.MaxValue);
+                string hexColor = Utils.Hex3(color);
+
+                tooltips.Insert(index, new TooltipLine(InfernalEclipseAPI.Instance, "SpecialTooltip", Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.Skull", WhipTip.DamagePercent, hexColor, NecroticSkull.GetMaxCount(localPlayer)))
                 {
-                    /*
-                    AddTooltip(tooltips, threeMoreSentries, InfernalRed);
-                    AddTooltip(tooltips, fortressInfoNoThor, NoThorYellow);
+                    OverrideColor = Color.Lerp
+                    (
+                        Color.White,
+                        new Color(255, 80, 0), // Infernal red/orange
+                        (float)(Math.Sin(Main.GlobalTimeWrappedHourly * 2.0) * 0.5 + 0.5)
+                    )
+                });
 
+                /*
+                if (!localPlayer.GetThoriumPlayer().accPygmyNecklace)
+                    return;
 
-                    if (InfernalCrossmod.Clamity.Loaded)
-                        AddTooltip(tooltips, cyanPearlInfo, InfernalRed);
-                    */
-                }
+                tooltips.Insert(index + 2, new TooltipLine(InfernalEclipseAPI.Instance, "NoStacking", NecroticSkull.NoStackingText.ToString())
+                {
+                    OverrideColor = Color.Lerp(Color.White, Color.DarkRed, 0.8f)
+                });
+                */
             }
         }
     }

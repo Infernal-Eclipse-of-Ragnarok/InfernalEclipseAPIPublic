@@ -136,6 +136,19 @@ namespace InfernalEclipseAPI.Content.Items.Weapons.Melee.SwordoftheFirst
             Rotation = new(x, y, z, w);
         }
 
+        public override bool PreAI()
+        {
+            Player player = Main.player[Projectile.owner];
+
+            if (player.mount.Active && player.altFunctionUse == 2)
+            {
+                player.mount.Dismount(player);
+            }
+            player.RemoveAllGrapplingHooks();
+
+            return base.PreAI();
+        }
+
         public override void AI()
         {
             if (HorizontalDirection == 0f)
@@ -254,7 +267,7 @@ namespace InfernalEclipseAPI.Content.Items.Weapons.Melee.SwordoftheFirst
 
             Vector2 v = (Projectile.rotation - MathF.PI / 4f).ToRotationVector2();
             Vector2 sweep = v.RotatedBy((float)x.NonZeroSign() * (MathF.PI / 2f));
-            Dust d = Dust.NewDustPerfect(Projectile.Center + v * Main.rand.NextFloat(28f, 74f) * Projectile.scale, 264);
+            Dust d = Dust.NewDustPerfect(Projectile.Center + v * Main.rand.NextFloat(28f, 74f) * Projectile.scale, DustID.PortalBoltTrail);
             d.velocity = sweep * 3f + Owner.velocity * 0.35f;
 
             Color lightGray = new Color(210, 210, 210);

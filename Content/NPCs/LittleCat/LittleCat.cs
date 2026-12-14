@@ -22,7 +22,7 @@ namespace InfernalEclipseAPI.Content.NPCs.LittleCat
         }
 
         public override string Texture => "Terraria/Images/TownNPCs/Cat_Silver";
-        public override string HeadTexture => "Terraria/Images/TownNPCs/NPC_Head_80";
+        public override string HeadTexture => "Terraria/Images/TownNPCs/NPC_Head_27";
         Player Target => Main.player[NPC.target];
         private string TownCatName;
         private int TownCatVariant;
@@ -87,7 +87,7 @@ namespace InfernalEclipseAPI.Content.NPCs.LittleCat
             NPC.lavaImmune = true;
             NPC.netAlways = true;
             NPC.BossBar = ModContent.GetInstance<LittleCatBossBar>();
-            Music = MusicLoader.GetMusicSlot(Mod, "Assets/Music/LittleCatTheme");
+            Music = MusicID.Boss1;
             SceneEffectPriority = SceneEffectPriority.BossHigh;
         }
         public override bool CheckDead()
@@ -245,12 +245,12 @@ namespace InfernalEclipseAPI.Content.NPCs.LittleCat
                 );
 
                 Main.spriteBatch.Draw(
-                    TextureAssets.Extra[34].Value,
+                    TextureAssets.Extra[ExtrasID.CultistRitual].Value,
                     NPC.Center - Main.screenPosition,
                     null,
                     new Color(160, 32, 240),
                     rotation,
-                    TextureAssets.Extra[34].Value.Size() * 0.5f,
+                    TextureAssets.Extra[ExtrasID.CultistRitual].Value.Size() * 0.5f,
                     scale,
                     SpriteEffects.None,
                     0f

@@ -32,6 +32,7 @@ using ThoriumMod.NPCs.BossMini;
 using ThoriumMod.NPCs.BossQueenJellyfish;
 using ThoriumMod.NPCs.BossViscount;
 using InfernumMode.Core.GlobalInstances.Systems;
+using InfernalEclipseAPI.Content.Items.SpawnItems;
 
 namespace InfernalEclipseAPI.Common.GlobalNPCs
 {
@@ -75,6 +76,24 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs
             }
         }
 
+        public override bool PreAI(NPC npc)
+        {
+            if (npc.type == ModContent.NPCType<Lich>() || npc.type == ModContent.NPCType<LichHeadless>())
+            {
+                Main.GraveyardVisualIntensity = 1f;
+            }
+            return base.PreAI(npc);
+        }
+
+        public override bool PreKill(NPC npc)
+        {
+            if (npc.type == ModContent.NPCType<Lich>() || npc.type == ModContent.NPCType<LichHeadless>())
+            {
+                Main.GraveyardVisualIntensity = 0f;
+            }
+            return base.PreKill(npc);
+        }
+
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
         {
             if (npc.type == ModContent.NPCType<GigaClam>())
@@ -95,7 +114,7 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs
                 {
                     if (npc.type == npcID)
                     {
-                        npcLoot.Add(ModLoader.GetMod("SOTS").Find<ModItem>("TwilightShard").Type, 3);
+                        npcLoot.AddIf(() => AncientPhylacteryRightClickBlocker.DownedAdvisor, ModLoader.GetMod("SOTS").Find<ModItem>("TwilightShard").Type, 3);
                     }
                 }
 
@@ -105,11 +124,14 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs
                 }
             }
 
-            #region Infernal Relics
+            #region Infernal Relics & Lore
             bool isInfernum() => WorldSaveSystem.InfernumModeEnabled;
             if (npc.type == ModContent.NPCType<TheGrandThunderBird>())
             {
                 npcLoot.AddIf(isInfernum, ModContent.ItemType<GrandThunderBirdRelic>());
+
+                bool firstBirdKill() => !ThoriumWorld.downedTheGrandThunderBird;
+                npcLoot.AddConditionalPerPlayer(firstBirdKill, ModContent.ItemType<LoreThunderBird>(), desc: DropHelper.FirstKillText);
             }
             if (npc.type == ModContent.NPCType<PatchWerk>())
             {
@@ -126,6 +148,10 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs
             if (npc.type == ModContent.NPCType<CorpseBloom>())
             {
                 npcLoot.AddIf(isInfernum, ModContent.ItemType<CorpseBloomRelic>());
+            }
+            if (npc.type == ModContent.NPCType<Illusionist>())
+            {
+                npcLoot.AddIf(isInfernum, ModContent.ItemType<IllusionistRelic>());
             }
             if (npc.type == ModContent.NPCType<GraniteEnergyStorm>())
             {
@@ -158,36 +184,22 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs
             if (npc.type == ModContent.NPCType<DreamEater>())
             {
                 npcLoot.AddIf(isInfernum, ModContent.ItemType<PrimordialsRelic>());
+
+                bool firstPrimordialKill() => !ThoriumWorld.downedThePrimordials;
+                npcLoot.AddConditionalPerPlayer(firstPrimordialKill, ModContent.ItemType<LorePrimordials>(), desc: DropHelper.FirstKillText);
+                npcLoot.AddConditionalPerPlayer(firstPrimordialKill, ModContent.ItemType<LoreRagnarok>(), desc: DropHelper.FirstKillText);
             }
             #endregion
 
             #region Biome Keys
-            if (npc.type == ModContent.NPCType<CalamityMod.NPCs.Leviathan.Leviathan>())
+            if (npc.type == ModContent.NPCType<SubmergedMimic>())
             {
-                npcLoot.Add(ModContent.ItemType<AquaticDepthsBiomeKey>());
+                npcLoot.Add(ModContent.ItemType<AquaticDepthsBiomeKey>(), 10);
             }
 
-            if (npc.type == ModContent.NPCType<FallenBeholder2>() || npc.type == ModContent.NPCType<FallenBeholder2>())
+            if (npc.type == ModContent.NPCType<HellBringerMimic>())
             {
-                npcLoot.Add(ModContent.ItemType<UnderworldBiomeKey>());
-            }
-
-            if (npc.type == NPCID.SandElemental)
-            {
-                npcLoot.Add(ModContent.ItemType<DesertBiomeKey>());
-            }
-
-            if (npc.type == ModContent.NPCType<TheGrandThunderBird>())
-            {
-                bool firstBirdKill() => !ThoriumWorld.downedTheGrandThunderBird;
-                npcLoot.AddConditionalPerPlayer(firstBirdKill, ModContent.ItemType<LoreThunderBird>(), desc: DropHelper.FirstKillText);
-            }
-
-            if (npc.type == ModContent.NPCType<DreamEater>())
-            {
-                bool firstPrimordialKill() => !ThoriumWorld.downedThePrimordials;
-                npcLoot.AddConditionalPerPlayer(firstPrimordialKill, ModContent.ItemType<LorePrimordials>(), desc: DropHelper.FirstKillText);
-                npcLoot.AddConditionalPerPlayer(firstPrimordialKill, ModContent.ItemType<LoreRagnarok>(), desc: DropHelper.FirstKillText);
+                npcLoot.Add(ModContent.ItemType<UnderworldBiomeKey>(), 10);
             }
             #endregion
         }
@@ -201,16 +213,19 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs
         {
             if (item.type == ModContent.ItemType<StarScouterTreasureBag>() && ModLoader.HasMod("SOTS"))
             {
-                itemLoot.Add(ModLoader.GetMod("SOTS").Find<ModItem>("TwilightShard").Type, 1, 7, 14);
+                itemLoot.AddIf(() => AncientPhylacteryRightClickBlocker.DownedAdvisor, ModLoader.GetMod("SOTS").Find<ModItem>("TwilightShard").Type, 1, 7, 14);
             }
 
             if (item.type == ModContent.ItemType<LichTreasureBag>() && InfernalCrossmod.ThoriumRework.Loaded && !InfernalCrossmod.Hummus.Loaded)
             {
-                var rule = new CommonDropNotScalingWithLuck(InfernalCrossmod.ThoriumRework.Mod.Find<ModItem>("SoulSnatcher").Type, 5, 1, 1)
+                if (InfernalCrossmod.ThoriumRework.Mod.TryFind("SoulSnatcher", out ModItem soulSnacter)) 
                 {
-                    chanceNumerator = 2 // 2/5 = 40%
-                };
-                itemLoot.Add(rule);
+                    var rule = new CommonDropNotScalingWithLuck(soulSnacter.Type, 5, 1, 1)
+                    {
+                        chanceNumerator = 2 // 2/5 = 40%
+                    };
+                    itemLoot.Add(rule);
+                }
             }
         }
     }

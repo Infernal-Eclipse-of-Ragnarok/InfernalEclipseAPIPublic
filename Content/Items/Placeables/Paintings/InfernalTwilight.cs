@@ -62,7 +62,7 @@ namespace InfernalEclipseAPI.Content.Items.Placeables.Paintings
                     tooltip += ", ";
             }
 
-            TooltipLine line = tooltips.FirstOrDefault(t => t.Mod == "Terraria" && t.Name == "Tooltip2");
+            TooltipLine line = tooltips.FirstOrDefault(t => t.Mod == "Terraria" && t.Name == "Tooltip3");
             if (line != null)
                 line.Text = tooltip;
         }
@@ -80,9 +80,6 @@ namespace InfernalEclipseAPI.Content.Items.Placeables.Paintings
             "Yob",
             "Soltan",
 
-            //Management
-            "TheRogueX",
-
             //Major Contributors
             "StarlightCat",
             "MajOfMyth",
@@ -93,65 +90,99 @@ namespace InfernalEclipseAPI.Content.Items.Placeables.Paintings
             "Mr. Puzzles",
             "Dandel",
             "Nobody",
-            "Peter Fung",
             "Pudd1ng",
             "Eduarrdo",
+            "JalapenoDance",
+            "Arkangel",
+            "Eram",
+            "IceSpider",
+
+            //Composers
+            "PFungi",
+            "Techhy",
 
             //Partners
             "brome",
             "WitherTaco",
             "Verveine",
+            "CrafterDaemon",
 
             //Other
             "Kes",
             "Feldy",
             "TacoConKvass",
             "KainSett",
+            "nicole",
             "KaiTheExaminer",
-            "konte1m",
             "LeEr206",
             "Pil",
             "Yelmut",
+            "yfn",
             "Aizen522",
             "De1tA5",
             "Suu",
             "fiend",
             "JuJiao",
+            "Uncle Sciz",
+            "cleo.",
+            "ABrickToTheHead",
+            "Ino",
 
             //Playtesters
             "Tencvin",
             "Jillyfish",
-            "Arkangel",
+            "DaVids",
+            "Georgerrier",
+            "rose",
+
+            //Management
+            "TheRogueX",
 
             //Donors
-            "bryce27",
+            "bryce27", 
             "Bomberr",
             "Goldsockz2",
             "Minesky",
-            "rosé",
             "TechQueen22",
+            "Sir_Yeetus_III",
+            "rocket",
+            "FlamingSock",
+            "brxdyfrxmdxg",
+            "Alextricle",
+            "StormUprising",
+            "Shanakor",
+            "Cherie",
+            "Yardis",
+            "Heatstroke",
+            "Dylanomeneer",
+            "Redwort",
 
             //Supporters
-            "Lylittle",
             "CuddlySnake",
-            "Louhii",
-            "rocket",
             "joshuwham",
-            "KappaGrr",
             "Lucy",
+            "Mando",
+            "Romain TISSERAND",
+            "Imagiknight_Parad0xical",
+            "Soopns",
 
             //Helpers
             "fjiown",
-            "Herbisa",
+            "DuskMender",
+            "Coof",
 
             //Special Thanks
             "N0t_UNowen",
+            "Blockaroz",
             "javyz",
             "habble",
             "Lucille Karma",
             "tomat",
             "Nycro",
-            "Cataclysmic Armageddon"
+            "Blast",
+            "Vortex",
+            "Cataclysmic Armageddon",
+            "Yardis",
         };
 
         public static IList<string> teamList = new List<string>()

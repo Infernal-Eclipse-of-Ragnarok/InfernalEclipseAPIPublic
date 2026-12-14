@@ -1,7 +1,4 @@
 ﻿using InfernalEclipseAPI.Core.World;
-using CalamityMod.NPCs.BrimstoneElemental;
-using CalamityMod.NPCs.AquaticScourge;
-using CalamityMod.NPCs.Yharon;
 using InfernalEclipseAPI.Content.Items.Placeables.Paintings;
 using Terraria.GameContent.ItemDropRules;
 using InfernalEclipseAPI.Core.Systems;
@@ -14,12 +11,27 @@ using System.Linq;
 using InfernalEclipseAPI.Content.Items.Materials;
 using InfernalEclipseAPI.Core.Players;
 using CalamityMod.Items.Placeables.Furniture.Paintings;
+using Terraria.DataStructures;
+using CalamityMod.Buffs.StatBuffs;
+using CalamityMod.CalPlayer;
+using CalamityMod;
+using InfernalEclipseAPI.Core.Players.ThoriumPlayerOverrides.ThoriumMulticlassNerf;
+using InfernalEclipseAPI.Core.Utils;
+using CalamityMod.Buffs.StatDebuffs;
+using InfernumMode.Content.BehaviorOverrides.BossAIs.ProfanedGuardians;
+using CalamityMod.Events;
+using Terraria.GameContent.Events;
+using InfernalEclipseAPI.Content.Items.Consumables;
+using InfernalEclipseAPI.Core.Configs;
+using InfernalEclipseAPI.Content.Items.Placeables.MusicBoxes;
 
 namespace InfernalEclipseAPI.Common.GlobalNPCs
 {
     public class InfernalGlobalNPC : GlobalNPC
     {
         public override bool InstancePerEntity => true;
+
+        public static int cnidrion = -1;
 
         public override void SetDefaults(NPC entity)
         {
@@ -44,6 +56,30 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs
 
         public override void ModifyActiveShop(NPC npc, string shopName, Item[] items)
         {
+            if (npc.type == NPCID.PartyGirl && BirthdayParty.GenuineParty)
+            {
+                for (int i = 0; i < items.Length; i++)
+                {
+                    if (items[i] == null || items[i].IsAir)
+                    {
+                        items[i] = new Item(ModContent.ItemType<BirthdayCake>());
+                        break;
+                    }
+                }
+            }
+
+            if (npc.type == NPCID.Princess && DownedBossSystem.downedCalamitas && DownedBossSystem.downedExoMechs)
+            {
+                for (int i = 0; i < items.Length; i++)
+                {
+                    if (items[i] == null || items[i].IsAir)
+                    {
+                        items[i] = new Item(ModContent.ItemType<InterludeFourMusicBox>());
+                        break;
+                    }
+                }
+            }
+
             if (npc.type == NPCID.GoblinTinkerer && InfernalConfig.Instance.BossKillCheckOnOres)
             {
                 // Replace Tinkerer's Workshop by filtering the Entries list
@@ -97,22 +133,127 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs
                     }
                 }
             }
+
+            if (ModLoader.TryGetMod("CalamityAmmo", out Mod calamityAmmo) && InfernalConfig.Instance.CalamityBalanceChanges)
+            {
+                int hydroArrow = calamityAmmo.Find<ModItem>("HydrothermicArrow").Type;
+                int hydroBullet = calamityAmmo.Find<ModItem>("HydrothermicBullet").Type;
+                int divineArrow = calamityAmmo.Find<ModItem>("DivineArrow").Type;
+                int divineBullet = calamityAmmo.Find<ModItem>("DivineBullet").Type;
+                int weakAstralBullet = calamityAmmo.Find<ModItem>("WeakAstralBullet").Type;
+                int astralBullet = calamityAmmo.Find<ModItem>("AstralBullet").Type;
+                int dazzlingAstralBullet = calamityAmmo.Find<ModItem>("DazzlingAstralBullet").Type;
+
+                // Remove matching entries
+                for (int i = 0; i < items.Length; i++)
+                {
+                    Item item = items[i];
+
+                    if (item == null || item.IsAir)
+                        continue;
+
+                    if (item.type == hydroArrow || item.type == hydroBullet || item.type == divineArrow || item.type == divineBullet
+                        || item.type == weakAstralBullet || item.type == astralBullet || item.type == dazzlingAstralBullet)
+                        item.TurnToAir();
+                }
+            }
         }
+
+        public override void OnSpawn(NPC npc, IEntitySource source)
+        {
+            if (npc.boss) 
+            {
+                if (InfernalWorld.RagnarokModeEnabled && !BossRushEvent.BossRushActive)
+                {
+                    foreach (Player player in Main.player)
+                    {
+                        if (player.active && !player.dead)
+                        {
+                            ClearRageAndAdrenaline(player);
+
+                            if (InfernalCrossmod.Thorium.Loaded)
+                            {
+                                if (InfernalCrossmod.RagnarokMod.Loaded)
+                                {
+                                    RagnarokRiffSystemInteraction.ClearRiffs(player);
+                                }
+
+                                // clear locally
+                                ThoriumHelpers.ClearAllEmpowerments(player);
+
+                                // and tell others
+                                if (Main.netMode == NetmodeID.MultiplayerClient)
+                                {
+                                    ModPacket p = Mod.GetPacket();
+                                    p.Write((byte)InfernalEclipseMessageType.ThoriumEmpowerment);
+                                    p.Write((byte)ThoriumEmpowermentMsg.ClearEmpowerments);
+                                    p.Write((byte)player.whoAmI);
+                                    p.Send();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        public static void ClearRageAndAdrenaline()
+        {
+            foreach (Player player in Main.player)
+            {
+                if (player.active && !player.dead)
+                {
+                    ClearRageAndAdrenaline(player);
+                }
+            }
+        }
+
+        public static void ClearRageAndAdrenaline(Player player)
+        {
+            player.ClearBuff(ModContent.BuffType<RageMode>());
+            player.ClearBuff(ModContent.BuffType<AdrenalineMode>());
+
+            CalamityPlayer mp = player.Calamity();
+            mp.rage = 0;
+            mp.rageModeActive = false;
+            mp.adrenaline = 0;
+            mp.adrenalineModeActive = false;
+        }
+
 
         public override bool PreAI(NPC npc)
         {
-            if (!InfernalConfig.Instance.VanillaBalanceChanges || !npc.active || (npc.type != NPCID.HallowBoss)) return base.PreAI(npc);
+            if (!npc.active) return base.PreAI(npc);
 
-            for (int i = 0; i < Main.maxPlayers; i++)
+            if (InfernalWorld.RagnarokModeEnabled && npc.type == NPCID.Golem)
             {
-                Player player = Main.player[i];
-                if (player.dead || !player.active || !npc.WithinRange(player.Center, 10000f))
-                    continue;
-
-                if (InfernalCrossmod.Clamity.Loaded)
+                for (int i = 0; i < Main.maxPlayers; i++)
                 {
-                    if (player.mount?.Type == InfernalCrossmod.Clamity.Mod.Find<ModMount>("PlagueChairMount").Type)
-                        player.mount.Dismount(player);
+                    Player player = Main.player[i];
+                    if (player.dead || !player.active || !npc.WithinRange(player.Center, 10000f))
+                        continue;
+
+                    player.AddBuff(ModContent.BuffType<WeakPetrification>(), 2);
+                }
+            }
+
+            if (npc.type == ModContent.NPCType<HealerShieldCrystal>())
+            {
+                ClearRageAndAdrenaline();
+            }
+
+            if (InfernalCrossmod.Thorium.Loaded)
+            {
+                for (int i = 0; i < Main.maxPlayers; i++)
+                {
+                    Player player = Main.player[i];
+                    if (player.dead || !player.active || !npc.WithinRange(player.Center, 10000f))
+                        continue;
+
+                    if (npc.ModNPC?.Mod.Name != "ThoriumMod" && npc.boss)
+                    {
+                        player.ClearBuff(InfernalCrossmod.Thorium.Mod.Find<ModBuff>("SpiritualistBuff").Type);
+                    }
                 }
             }
 
@@ -151,51 +292,6 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs
                     pool.Remove(InfernalCrossmod.SOTS.Mod.Find<ModNPC>("HallowTreasureSlime").Type);
                 }
             }
-        }
-
-        public override void OnKill(NPC npc)
-        {
-            if (npc.type == NPCID.TheDestroyer)
-            {
-                InfernalWorld.dreadonDestroyerDialoguePlayed = false;
-                InfernalWorld.dreadonDestroyer2DialoguePlayed = false;
-            }
-            if (npc.type == NPCID.Plantera)
-            {
-                InfernalWorld.jungleSubshockPlanteraDialoguePlayed = false;
-                InfernalWorld.jungleSlagspitterPlateraDiaglougePlayer = false;
-            }
-            if (npc.type == ModContent.NPCType<BrimstoneElemental>() || npc.type == ModContent.NPCType<AquaticScourgeHead>())
-            {
-                InfernalWorld.sulfurScourgeDialoguePlayed = false;
-                InfernalWorld.brimstoneDialoguePlayed = false;
-            }
-            if (npc.type == ModContent.NPCType<Yharon>())
-            {
-                InfernalWorld.yharonDischarge = false;
-                InfernalWorld.yharonSmasher = false;
-            }
-        }
-
-        public override bool CheckDead(NPC npc)
-        {
-            if (npc.type == NPCID.TheDestroyer)
-            {
-                InfernalWorld.dreadonDestroyerDialoguePlayed = false;
-                InfernalWorld.dreadonDestroyer2DialoguePlayed = false;
-            }
-            if (npc.type == NPCID.Plantera)
-            {
-                InfernalWorld.jungleSubshockPlanteraDialoguePlayed = false;
-                InfernalWorld.jungleSlagspitterPlateraDiaglougePlayer = false;
-            }
-            if (npc.type == ModContent.NPCType<BrimstoneElemental>() || npc.type == ModContent.NPCType<AquaticScourgeHead>())
-            {
-                InfernalWorld.sulfurScourgeDialoguePlayed = false;
-                InfernalWorld.brimstoneDialoguePlayed = false;
-            }
-
-            return base.CheckDead(npc);
         }
 
         public static bool TwoMechsDowned()

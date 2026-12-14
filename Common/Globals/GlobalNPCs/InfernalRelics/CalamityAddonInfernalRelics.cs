@@ -1,15 +1,22 @@
-﻿using CalamityMod;
+﻿using CalamityHunt.Common.DropRules;
+using CalamityHunt;
+using System.Linq;
+using CalamityHunt.Common.Players;
+using CalamityMod;
+using CalamityMod.CalPlayer;
 using CalamityMod.Items.Mounts;
 using CatalystMod.NPCs.Boss.Astrageldon;
 using Clamity.Content.Bosses.Clamitas.NPCs;
 using Clamity.Content.Bosses.Pyrogen.NPCs;
 using Clamity.Content.Bosses.WoB.NPCs;
+using InfernalEclipseAPI.Content.Buffs;
 using InfernalEclipseAPI.Content.Items.Accessories;
 using InfernalEclipseAPI.Content.Items.Materials;
 using InfernalEclipseAPI.Content.Items.Placeables.Relics.CalamityAddons;
 using InfernalEclipseAPI.Content.Items.Placeables.Relics.CalamityAddons.Clamity;
 using InfernalEclipseAPI.Content.Items.Placeables.Relics.CalamityAddons.WoTG;
 using InfernalEclipseAPI.Core.Systems;
+using InfernalEclipseAPI.Core.World;
 using NoxusBoss.Assets;
 using NoxusBoss.Content.Items;
 using NoxusBoss.Content.NPCs.Bosses.Avatar.SecondPhaseForm;
@@ -17,6 +24,10 @@ using NoxusBoss.Content.NPCs.Bosses.NamelessDeity;
 using Terraria.Audio;
 using Terraria.GameContent.ItemDropRules;
 using InfernumSaveSystem = InfernumMode.Core.GlobalInstances.Systems.WorldSaveSystem;
+using CalamityMod.Events;
+using Microsoft.Xna.Framework;
+using InfernalEclipseAPI.Core.Configs;
+using CalamityMod.Buffs.StatDebuffs;
 
 namespace InfernalEclipseAPI.Common.GlobalNPCs.InfernalRelics
 {
@@ -33,6 +44,8 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs.InfernalRelics
         }
     }
 
+    [JITWhenModsEnabled("CalamityHunt")]
+    [ExtendsFromMod("CalamityHunt")]
     public class HuntInfernalRelics : GlobalNPC
     {
         public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
@@ -43,8 +56,37 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs.InfernalRelics
                 if (npc.type == hunt.Find<ModNPC>("Goozma").Type)
                 {
                     npcLoot.AddIf(isInfernum, ModContent.ItemType<GoozmaRelic>());
+
+                    int relic = ModContent.ItemType<CalamityHunt.Content.Items.Placeable.GoozmaInfernumRelic>();
+
+                    npcLoot.RemoveWhere(rule =>
+                    {
+                        if (rule is CommonDrop directDrop && directDrop.itemId == relic)
+                            return true;
+
+                        if (rule is LeadingConditionRule leading)
+                        {
+                            return leading.ChainedRules.Any(chain =>
+                                chain.RuleToChain is CommonDrop drop &&
+                                drop.itemId == relic
+                            );
+                        }
+
+                        return false;
+                    });
                 }
             }
+        }
+    }
+
+    [ExtendsFromMod("CalamityHunt")]
+    public static class StressMeterOverrides
+    {
+        public static void DisableStress(Player player)
+        {
+            player.GetModPlayer<SplendorJamPlayer>().active = false;
+            player.GetModPlayer<SplendorJamPlayer>().stress = 0;
+            player.GetModPlayer<SplendorJamPlayer>().stressedOut = false;
         }
     }
 
@@ -53,36 +95,81 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs.InfernalRelics
     {
         public override bool PreAI(NPC npc)
         {
-            if (!InfernalConfig.Instance.CalamityBalanceChanges || !npc.active || npc.type != ModContent.NPCType<NamelessDeityBoss>()) return base.PreAI(npc);
+            if (!InfernalConfig.Instance.CalamityBalanceChanges || !npc.active) return base.PreAI(npc);
 
             for (int i = 0; i < Main.maxPlayers; i++)
             {
                 Player player = Main.player[i];
                 if (player.active && !player.dead)
                 {
-                    if (player.mount?.Type == ModContent.MountType<DraedonGamerChairMount>())
+                    if (npc.ModNPC is NamelessDeityBoss ND)
                     {
-                        player.mount.Dismount(player);
-                        SoundEngine.PlaySound(GennedAssets.Sounds.NamelessDeity.Chuckle, player.Center);
-                    }
-                }
-            }
-            if (InfernalCrossmod.Clamity.Loaded)
-            {
-                for (int i = 0; i < Main.maxPlayers; i++)
-                {
-                    Player player = Main.player[i];
-                    if (player.active && !player.dead)
-                    {
-                        if (player.mount?.Type == InfernalCrossmod.Clamity.Mod.Find<ModMount>("PlagueChairMount").Type)
+                        if (player.mount?.Type == ModContent.MountType<DraedonGamerChairMount>())
                         {
                             player.mount.Dismount(player);
                             SoundEngine.PlaySound(GennedAssets.Sounds.NamelessDeity.Chuckle, player.Center);
                         }
+
+                        if (InfernalCrossmod.Clamity.Loaded)
+                        {
+                            if (player.mount?.Type == InfernalCrossmod.Clamity.Mod.Find<ModMount>("PlagueChairMount").Type)
+                            {
+                                player.mount.Dismount(player);
+                                SoundEngine.PlaySound(GennedAssets.Sounds.NamelessDeity.Chuckle, player.Center);
+                            }
+                        }
+
+                        if (ND.CurrentPhase > 0)
+                        {
+                            if (ModLoader.HasMod("CalamityHunt"))
+                            {
+                                StressMeterOverrides.DisableStress(player);
+                            }
+
+                            CalamityPlayer mp = player.Calamity();
+                            mp.rage = 0;
+                            mp.rageModeActive = false;
+                            mp.adrenaline = 0;
+                            mp.adrenalineModeActive = false;
+
+                            if (InfernalWorld.RagnarokModeEnabled)
+                            {
+                                if (!player.ghost)
+                                    player.AddBuff(ModContent.BuffType<BrimstoneDesperation>(), 2);
+
+                                if (!npc.buffImmune[ModContent.BuffType<Enraged>()])
+                                    npc.buffImmune[ModContent.BuffType<Enraged>()] = true;
+
+                                player.buffImmune[ModContent.BuffType<Enraged>()] = true;
+                                player.Calamity().enraged = false;
+                            }
+                            else
+                                npc.buffImmune[ModContent.BuffType<Enraged>()] = false;
+                        }
+                    }
+
+                    if (npc.type == ModContent.NPCType<AvatarOfEmptiness>())
+                    {
+                        if (InfernumSaveSystem.InfernumModeEnabled)
+                        {
+                            if (player.mount.Active)
+                            {
+                                player.mount.Dismount(player);
+                                CombatText.NewText(player.Hitbox, Color.BlueViolet, "Can't do that right now!", true);
+                            }
+                        }
+
+                        if (npc.HasValidTarget)
+                        {
+                            if (player.Distance(Main.player[npc.target].Center) >= 10000f)
+                            {
+                                player.position = Main.player[npc.target].Center;
+                                SoundEngine.PlaySound(BossRushEvent.TeleportSound with { Volume = 1.6f }, player.Center);
+                            }
+                        }
                     }
                 }
             }
-
             return base.PreAI(npc);
         }
 
@@ -99,6 +186,8 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs.InfernalRelics
                 npcLoot.AddIf(isInfernum, ModContent.ItemType<NamelessDeityRelic>());
                 npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<SoltanBullyingSlip>(), 1));
                 npcLoot.Add(ItemDropRule.ByCondition(new Conditions.NotExpert(), ModContent.ItemType<PrimordialOrchid>(), 1, 10, 15));
+
+                npcLoot.RemoveWhere(rule => rule is CommonDrop drop && drop.itemId == ModContent.ItemType<CheatPermissionSlip>());
             }
         }
     }
@@ -112,21 +201,10 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs.InfernalRelics
             if (item.type == noxusBoss.Find<ModItem>("AvatarTreasureBag").Type)
                 itemLoot.Add(ModContent.ItemType<MetallicChunk>(), 1, 4, 9);
             if (item.type == noxusBoss.Find<ModItem>("NamelessDeityTreasureBag").Type)
-                itemLoot.Add(ModContent.ItemType<PrimordialOrchid>(), 1, 10, 15);
-        }
-    }
-
-    public class NoxusInfernalRelic : GlobalNPC
-    {
-        public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
-        {
-            bool isInfernum() => InfernumSaveSystem.InfernumModeEnabled;
-            if (ModLoader.TryGetMod("NoxusPort", out Mod port))
             {
-                if (npc.type == port.Find<ModNPC>("EntropicGod").Type)
-                {
-                    npcLoot.AddIf(isInfernum, ModContent.ItemType<NoxusRelic>());
-                }
+                itemLoot.Add(ModContent.ItemType<PrimordialOrchid>(), 1, 10, 15);
+
+                itemLoot.RemoveWhere(rule => rule is CommonDrop drop && drop.itemId == ModContent.ItemType<CheatPermissionSlip>());
             }
         }
     }
@@ -148,6 +226,21 @@ namespace InfernalEclipseAPI.Common.GlobalNPCs.InfernalRelics
             if (npc.type == ModContent.NPCType<WallOfBronze>())
             {
                 npcLoot.AddIf(isInfernum, ModContent.ItemType<WallofBronzeRelic>());
+            }
+        }
+    }
+
+    public class WarMachineInfernalRelic : GlobalNPC
+    {
+        public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
+        {
+            bool isInfernum() => InfernumSaveSystem.InfernumModeEnabled;
+            if (ModLoader.TryGetMod("CalamityAddon", out Mod warMachine))
+            {
+                if (npc.type == warMachine.Find<ModNPC>("WulfrumMothership").Type)
+                {
+                    npcLoot.AddIf(isInfernum, ModContent.ItemType<WulfrumMothershipRelic>());
+                }
             }
         }
     }

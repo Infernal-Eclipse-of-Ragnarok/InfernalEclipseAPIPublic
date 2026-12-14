@@ -1,3 +1,8 @@
+Buffs: {
+	NinjaBuff.Description: 增加20%投掷弹幕速度和10%投掷暴击率
+	BloodRush.Description: 挖掘速度增加15%
+}
+
 Items: {
 	CapeoftheSurvivor: {
 		DisplayName: 生存者披风
@@ -39,6 +44,29 @@ Items: {
 		Tooltip: “充满许多灵魂的精华”
 	}
 
+	MasterMarksmansScouter.Tooltip:
+		'''
+		“火药会淘汰弱者”
+		最近的敌怪会被狙击并多受各种来源10%伤害
+		你的远程伤害会对敌怪施加诅咒火焰
+		'''
+	AssassinsGuard.Tooltip:
+		'''
+		增加16%远程伤害
+		增加15%远程暴击率
+		降低25%消耗弹药的概率
+		'''
+
+	Kinetoscythe: {
+		DisplayName: 动能镰刀
+		Tooltip:
+			'''
+			快速在你周围旋转一把高科技镰刀
+			右键生成一个静止的旋转能量镰刀
+			在能量镰刀激活时旋转镰刀，使其自动追踪敌怪
+			'''
+	}
+
 	BlackMIDI: {
 		DisplayName: 乌檀电琴
 		Tooltip:
@@ -48,19 +76,25 @@ Items: {
 			'''
 	}
 
+	DreamCatcher: {
+		DisplayName: 梦境捕捉器
+		Tooltip:
+			'''
+			在光标位置召唤至多一个梦境捕捉器
+			待在梦境捕捉器内会在受到致命伤害时治疗你最大生命值的20%
+			复活的玩家会被暂时削弱所有属性，并且2分钟内无法再次复活
+			“为了抓住世界的希望并将其置于摇篮之中……”
+			'''
+	}
+
 	HereticBreaker: {
 		DisplayName: 异教毁灭者
 		Tooltip: 吸取3生命值
 	}
 
-	NinjaEmblem: {
-		DisplayName: 英雄徽章
-		Tooltip:
-			'''
-			增加5%伤害
-			增加2%暴击率
-			增加5%攻击速度
-			'''
+	ShroomachineGun: {
+		DisplayName: 蘑菇机枪
+		Tooltip: "{$CommonItemTooltip.PercentChanceToSaveAmmo}"
 	}
 
 	CrystalHoney: {
@@ -134,6 +168,15 @@ Items: {
 		Tooltip: 增加10%投掷伤害
 	}
 
+	BronzeGreaves: {
+		DisplayName: 青铜护胫
+		Tooltip:
+			'''
+			增加10%投掷伤害
+			增加10%移动速度
+			'''
+	}
+
 	PlagueDoctorsMask: {
 		DisplayName: 瘟疫医生面具
 		Tooltip:
@@ -184,6 +227,35 @@ Items: {
 			'''
 	}
 
+	HallowedGuise: {
+		DisplayName: 神圣兜盔
+		Tooltip:
+			'''
+			增加10%投掷伤害
+			增加8%暴击率
+			'''
+	}
+
+	LichCarapace: {
+		DisplayName: 巫妖皮甲
+		Tooltip:
+			'''
+			“拥抱死亡……”
+			增加15%投掷伤害
+			增加30%投掷弹幕速度
+			'''
+	}
+
+	LichTalon: {
+		DisplayName: 巫妖之爪
+		Tooltip:
+			'''
+			“拥抱死亡……”
+			增加10%投掷伤害
+			增加10%投掷暴击率
+			'''
+	}
+
 	ShadeMasterMask: {
 		DisplayName: 暗影大师面具
 		Tooltip:
@@ -192,6 +264,16 @@ Items: {
 			增加10%投掷伤害
 			33%概率不消耗投掷物品
 			最大技巧值增加2
+			'''
+	}
+
+	ShadeMasterGarb: {
+		DisplayName: 暗影大师装束
+		Tooltip:
+			'''
+			“生活在暗影中并精确打击”
+			增加15%投掷伤害
+			增加30%投掷弹幕速度
 			'''
 	}
 
@@ -319,42 +401,6 @@ Items: {
 			'''
 	}
 
-	FallenPaladinFaceguard: {
-		DisplayName: 堕落圣骑士面盔
-		Tooltip:
-			'''
-			降低10%非光辉伤害
-			增加10%光辉伤害
-			增加3%光辉暴击率
-			生命再生速率增加
-			'''
-	}
-
-	FallenPaladinCuirass: {
-		DisplayName: 堕落圣骑士胸甲
-		Tooltip:
-			'''
-			降低20%非光辉伤害
-			增加20%光辉伤害
-			增加8%光辉暴击率
-			增加15%伤害减免
-			治疗法术会额外治疗2点生命值
-			'''
-	}
-
-	FallenPaladinGreaves: {
-		DisplayName: 堕落圣骑士护胫
-		Tooltip:
-			'''
-			降低15%非光辉伤害
-			增加15%光辉伤害
-			增加4%光辉暴击率
-			降低15%魔力消耗
-			增加20%移动速度
-			治疗法术会额外治疗1点生命值
-			'''
-	}
-
 	WhisperingHood: {
 		DisplayName: 低语者兜帽
 		Tooltip:
@@ -396,6 +442,71 @@ Items: {
 			'''
 	}
 
+	DreamWeaversHelmet: {
+		DisplayName: 梦境编织者头盔
+		Tooltip:
+			'''
+			“用暂时的苦痛捆绑住你未来的敌人”
+			污染你的光辉力量
+			降低45%非光辉伤害
+			增加45%光辉伤害
+			增加36%光辉暴击率
+			最大魔力值增加20
+			'''
+	}
+
+	DreamWeaversHood: {
+		DisplayName: 梦境编织者兜帽
+		Tooltip:
+			'''
+			“通过你的队友表明你最由衷的梦想”
+			降低25%非光辉伤害
+			增加30%光辉伤害
+			增加16%光辉暴击率
+			降低35%魔力消耗
+			大幅增加魔力再生
+			最大魔力值增加60
+			治疗法术会额外治疗6点生命值
+			'''
+	}
+
+	DreamWeaversTabard: {
+		DisplayName: 梦境编织者长袍
+		Tooltip:
+			'''
+			降低25%非光辉伤害
+			增加25%光辉伤害
+			增加14%光辉暴击率
+			降低20%魔力消耗
+			大幅增加魔力再生
+			治疗法术会额外治疗2点生命值
+			'''
+	}
+
+	TideTurnersGaze: {
+		DisplayName: 洪流逆潮者王冠
+		Tooltip:
+			'''
+			“向你的敌人释放海洋之怒”
+			增加35%投掷伤害
+			50%概率不消耗投掷物品
+			最大技巧值增加2
+			投掷伤害会使敌怪受到的伤害短暂增加10%
+			每秒钟产生一个漂浮球
+			每颗球会使你下次攻击没暴击时产生一次小暴击
+			'''
+	}
+
+	TideTurnerBreastplate: {
+		DisplayName: 洪流逆潮者胸甲
+		Tooltip:
+			'''
+			增加15%近战和投掷伤害
+			增加10%近战攻击速度
+			增加16%近战和投掷暴击率
+			'''
+	}
+
 	TideTurnerGreaves: {
 		DisplayName: 洪流逆潮者足具
 		Tooltip:
@@ -413,4 +524,62 @@ Items: {
 		最大仆从数量和哨兵数量增加2
 		增加仆从击退
 		'''
+	CursedFlailCore.Tooltip:
+		'''
+		连枷武器首次击中时释放一个诅咒尖球
+		后续命中有概率释放更多诅咒尖球
+		诅咒尖球会对伤害的敌怪施加诅咒焰
+		'''
+	VileFlailCore.Tooltip:
+		'''
+		连枷武器首次击中时释放一个邪恶尖球
+		后续命中有概率释放更多邪恶尖球
+		邪恶尖球会对伤害的敌怪施加灵液
+		'''
+	IronFlailCore.Tooltip:
+		'''
+		连枷武器首次击中时释放一个滚动的尖球
+		后续命中有概率释放更多滚动尖球
+		'''
+	BloomingShield.Tooltip:
+		'''
+		你会持续生成20点生命护盾
+		治疗法术额外治疗1点生命，在护盾达到上限时则为2点
+		脱战时你的生命恢复会随时间增加，至多5点
+		'''
+	AstroBeetleHusk.Tooltip:
+		'''
+		受到的伤害降低5%
+		你会持续生成一个50点的生命护盾
+		'''
+}
+
+ThrowerTechniques: {
+	Decoy: {
+		DisplayName: 引敌诱饵
+		Description:
+			'''
+			召唤一个敌怪诱饵，并提升攻击速度，持续1秒
+			诱饵会试图吸引附近敌怪的注意力
+			'''
+	}
+
+	BloodLotus: {
+		DisplayName: 绽血莲华
+		Description:
+			'''
+			原地静止，向最近的敌怪释放刀刃洪流
+			每个刀刃命中时都会为你回复10%伤害的生命值
+			刀刃洪流使玩家获得100点防御，但是防御会在玩家受击时消失
+			'''
+	}
+
+	SmokeBomb: {
+		DisplayName: 匿踪迷弹
+		Description:
+			'''
+			扔出一个烟雾弹
+			获得短暂的无敌帧并提升攻击速度，持续2秒
+			'''
+	}
 }

@@ -2,13 +2,15 @@
 using Microsoft.Xna.Framework;
 using System.Reflection;
 using Terraria.Localization;
+using InfernalEclipseAPI.Core.Utils;
+using InfernalEclipseAPI.Core.Configs;
 
 namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Multi
 {
     //Provided by Wardrobe Hummus
     public class OneirophobiaChange : GlobalItem
     {
-        private const int OneirophobiaBaseDamage = 4000;
+        private const int OneirophobiaBaseDamage = 6000;
 
         public override void UpdateInventory(Item item, Player player)
         {
@@ -16,7 +18,7 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Mult
             ModItem modItem;
             if (!ModLoader.TryGetMod("ThoriumRework", out mod) || !mod.TryFind("Oneirophobia", out modItem) || item.type != modItem.Type || !InfernalConfig.Instance.ThoriumBalanceChangess || ModLoader.TryGetMod("WHummusMultiModBalancing", out Mod WHBalance))
                 return;
-            item.damage = player.slotsMinions > 0.0 ? OneirophobiaBaseDamage / 3 : OneirophobiaBaseDamage;
+            item.damage = player.slotsMinions > 0.0 ? OneirophobiaBaseDamage / 6 : OneirophobiaBaseDamage;
 
             if (item.ModItem == null || item.ModItem.Mod?.Name != "ThoriumRework" || item.ModItem.Name != "Oneirophobia")
                 return;
@@ -71,20 +73,13 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Mult
 
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
-            Mod mod;
-            ModItem modItem;
-            if (!ModLoader.TryGetMod("ThoriumRework", out mod) || !mod.TryFind("Oneirophobia", out modItem) || item.type != modItem.Type || !InfernalConfig.Instance.ThoriumBalanceChangess || ModLoader.TryGetMod("WHummusMultiModBalancing", out Mod WHBalance))
+            if (!ModLoader.TryGetMod("ThoriumRework", out Mod mod) || !mod.TryFind("Oneirophobia", out ModItem modItem) || item.type != modItem.Type || !InfernalConfig.Instance.ThoriumBalanceChangess || ModLoader.TryGetMod("WHummusMultiModBalancing", out Mod WHBalance))
                 return;
+
             string str = Main.LocalPlayer.slotsMinions > 0.0 ? Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.ScytheSummonOn") : Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.ScytheSummon");
-            Color color = Color.Lerp(Color.White, new Color(30, 144, byte.MaxValue), (float)(Math.Sin(Main.GlobalTimeWrappedHourly * 2.0) * 0.5 + 0.5));
-            tooltips.Add(new TooltipLine(Mod, "OneirophobiaInfo1", Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.OneirophobiaSummon"))
-            {
-                OverrideColor = new Color?(color)
-            });
-            tooltips.Add(new TooltipLine(Mod, "OneirophobiaInfo2", str)
-            {
-                OverrideColor = new Color?(color)
-            });
+            //Color color = Color.Lerp(Color.White, new Color(30, 144, byte.MaxValue), (float)(Math.Sin(Main.GlobalTimeWrappedHourly * 2.0) * 0.5 + 0.5));
+
+            InfernalUtilities.ReplaceTooltip(tooltips, Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.Oneirophobia"), Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MergedCraftingTreeTooltip.OneirophobiaSummon") + "\n" + str, true);
         }
     }
 }

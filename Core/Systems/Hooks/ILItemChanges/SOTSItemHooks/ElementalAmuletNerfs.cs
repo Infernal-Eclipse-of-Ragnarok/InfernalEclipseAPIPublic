@@ -12,8 +12,6 @@ namespace InfernalEclipseAPI.Core.Systems.Hooks.ILItemChanges
     {
         private Hook getBonusesHook;
 
-        public delegate void VisionAmuletEffect(Player player, int gem, int frame);
-
         public override bool IsLoadingEnabled(Mod mod)
         {
             return !ModLoader.HasMod("SecretsOfTheSouls");
@@ -22,11 +20,15 @@ namespace InfernalEclipseAPI.Core.Systems.Hooks.ILItemChanges
         public override void Load()
         {
             var type = InfernalCrossmod.SOTS.Mod.Code.GetType("SOTS.Items.AbandonedVillage.VisionAmulet");
-            var mi = type?.GetMethod("GetBonuses", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            var mi = type?.GetMethod("GetBonuses", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
-            if (mi == null) return;
+            if (mi == null)
+            {
+                InfernalEclipseAPI.Instance.Logger.Warn("Failed to find Vision Amulet's GetBonuses method for hooking. Elemental Amulet nerfs will not be applied.");
+                return;
+            }
 
-            getBonusesHook = new Hook(mi, new GetBonuses_Replacement(GetBonuses_Hook));
+            getBonusesHook = new Hook(mi, GetBonuses_Hook);
         }
 
         public override void Unload()
@@ -35,9 +37,7 @@ namespace InfernalEclipseAPI.Core.Systems.Hooks.ILItemChanges
             getBonusesHook = null;
         }
 
-        private delegate void GetBonuses_Replacement(object self, Player player, int gem, int frame);
-
-        private static void GetBonuses_Hook(object self, Player player, int gem, int frame)
+        private static void GetBonuses_Hook(Player player, int gem, int frame)
         {
             SOTSPlayer sotsPlayer = SOTSPlayer.ModPlayer(player);
             VoidPlayer voidPlayer = VoidPlayer.ModPlayer(player);
@@ -53,13 +53,13 @@ namespace InfernalEclipseAPI.Core.Systems.Hooks.ILItemChanges
                     ++player.maxTurrets;
                     break;
                 case 2:
-                    sotsPlayer.attackSpeedMod += 0.12f;
+                    sotsPlayer.attackSpeedMod += 0.08f;
                     break;
                 case 3:
-                    player.GetCritChance(DamageClass.Generic) += 10f;
+                    player.GetCritChance(DamageClass.Generic) += Main.hardMode ? 8f : 4f;
                     break;
                 case 4:
-                    sotsPlayer.CritBonusMultiplier += Main.hardMode ? 0.1f : 0.05f;
+                    sotsPlayer.CritBonusMultiplier += Main.hardMode ? 0.12f : 0.08f;
                     break;
                 case 5:
                     sotsPlayer.additionalHeal += 40;
@@ -80,18 +80,19 @@ namespace InfernalEclipseAPI.Core.Systems.Hooks.ILItemChanges
                     player.discountAvailable = true;
                     break;
                 case 1:
-                    player.manaCost -= 0.2f;
+                    player.manaCost -= Main.hardMode ? 0.2f : 0.15f;
                     break;
                 case 2:
                     player.jumpSpeedBoost += 2f;
-                    player.moveSpeed += 0.1f;
-                    player.GetAttackSpeed(DamageClass.Melee) += 0.1f;
+                    player.moveSpeed += 0.08f;
+                    player.GetAttackSpeed(DamageClass.Melee) += 0.08f;
                     break;
                 case 3:
                     if (Main.hardMode)
                         sotsPlayer.LazyCrafterAmulet = true;
                     else
                         infernalPlayer.LazyCrafterAmulet = true;
+
                     sotsPlayer.additionalPotionMana += 40;
                     player.statManaMax2 += 40;
                     break;

@@ -6,9 +6,17 @@ using Microsoft.Xna.Framework;
 using ThoriumMod.Utilities;
 using CalamityMod.Items.Materials;
 using ThoriumMod.Items.Misc;
+using MonoMod.RuntimeDetour;
+using System.Reflection;
+using SOTS;
+using InfernalEclipseAPI.Core.Systems;
+using ThoriumMod.Items.ZRemoved;
+using Terraria.Localization;
+using ThoriumMod.Core.Handlers.HoverItemHandler;
 
 namespace InfernalEclipseAPI.Content.Items.SpawnItems
 {
+    [JITWhenModsEnabled("ThoriumMod")]
     [ExtendsFromMod("ThoriumMod")]
     public class SuspiciousLookingPumpkin : ModItem
     {
@@ -19,8 +27,8 @@ namespace InfernalEclipseAPI.Content.Items.SpawnItems
 
         public override void SetDefaults()
         {
-            Item.width = 36;
-            Item.height = 40;
+            Item.width = 38;
+            Item.height = 42;
             Item.rare = ItemRarityID.LightPurple;
             Item.consumable = false;
         }
@@ -34,14 +42,15 @@ namespace InfernalEclipseAPI.Content.Items.SpawnItems
         {
             CreateRecipe()
                 .AddIngredient(ItemID.Pumpkin, 30)
-                .AddIngredient<EssenceofHavoc>(5)
                 .AddIngredient(ItemID.SoulofFright, 5)
                 .AddIngredient<SoulofPlight>(5)
+                .AddIngredient<EssenceofHavoc>(3)
                 .AddTile<SoulForge>()
                 .Register();
         }
     }
 
+    [JITWhenModsEnabled("ThoriumMod")]
     [ExtendsFromMod("ThoriumMod")]
     public class AncientPhylacteryAdjustments : GlobalTile
     {
@@ -55,12 +64,22 @@ namespace InfernalEclipseAPI.Content.Items.SpawnItems
                 }
                 else
                 {
+                    bool canSummon = true;
+
+                    if (InfernalCrossmod.SOTS.Loaded)
+                    {
+                        if (!AncientPhylacteryRightClickBlocker.DownedPolaris)
+                        {
+                            canSummon = false;
+                        }
+                    }
+
                     Player localPlayer = Main.LocalPlayer;
                     if (Main.IsItDay())
                     {
                         base.RightClick(i, j, type);
                     }
-                    else
+                    else if (canSummon)
                     {
                         if ((NPC.AnyNPCs(ModContent.NPCType<Lich>()) ? 1 : (NPC.AnyNPCs(ModContent.NPCType<LichHeadless>()) ? 1 : 0)) != 0)
                         {
@@ -85,7 +104,7 @@ namespace InfernalEclipseAPI.Content.Items.SpawnItems
                                 for (int a = 0; a < dustCount; a++)
                                 {
                                     // Angle around the circle
-                                    double angle = i * (MathHelper.TwoPi / dustCount);
+                                    double angle = i * (TwoPi / dustCount);
 
                                     // Get rotated offset
                                     Vector2 offset = Utils.RotatedBy(Vector2.UnitY * -1f, angle) * new Vector2(30f, 30f);
@@ -109,5 +128,93 @@ namespace InfernalEclipseAPI.Content.Items.SpawnItems
             }
             base.RightClick(i, j, type);
         }
+
+        public override void MouseOver(int i, int j, int type)
+        {
+            if (type == ModContent.TileType<AncientPhylactery>())
+            {
+                if (!AncientPhylactery.DownedAllMechBosses)
+                {
+                    base.MouseOver(i, j, type);
+                    return;
+                }
+
+                if (Main.IsItDay())
+                {
+                    base.MouseOver(i, j, type);
+                    return;
+                }
+
+                Player localPlayer = Main.LocalPlayer;
+
+                if (InfernalCrossmod.SOTS.Loaded)
+                {
+                    if (!AncientPhylacteryRightClickBlocker.DownedPolaris)
+                    {
+                        HoverItemSystem.QueueHoverItem(0, 0);
+
+                        int cursorItemIconId1 = localPlayer.cursorItemIconID;
+                        localPlayer.cursorItemIconID = ModContent.ItemType<LichRequirement3>();
+                        int cursorItemIconId2 = localPlayer.cursorItemIconID;
+                        if (cursorItemIconId1 == cursorItemIconId2)
+                            return;
+                        localPlayer.noThrow = 2;
+                        localPlayer.cursorItemIconText = "";
+                        localPlayer.cursorItemIconEnabled = true;
+                        return;
+                    }
+                }
+
+                Dictionary<int, int> hasSusPumpkin = localPlayer.CountInventoryItemIdxWithStack(ModContent.ItemType<SuspiciousLookingPumpkin>(), 1);
+                if (hasSusPumpkin.Count > 0)
+                {
+                    localPlayer.noThrow = 2;
+                    HoverItemSystem.QueueHoverItem(ModContent.ItemType<SuspiciousLookingPumpkin>(), 1);
+                }
+            }
+        }
+    }
+
+    [JITWhenModsEnabled("SOTS")]
+    [ExtendsFromMod("SOTS")]
+    public class AncientPhylacteryRightClickBlocker : ModSystem
+    {
+        private Hook rightClickHook;
+
+        public override void Load()
+        {
+            if (!ModLoader.TryGetMod("ThoriumMod", out Mod thorium))
+                return;
+
+            ModTile tile = thorium.Find<ModTile>("AncientPhylactery");
+            MethodInfo method = tile.GetType().GetMethod("RightClick", BindingFlags.Instance | BindingFlags.Public);
+
+            if (method is null)
+                return;
+
+            rightClickHook = new Hook(method, RightClickHook);
+        }
+
+        public override void Unload()
+        {
+            rightClickHook?.Dispose();
+            rightClickHook = null;
+        }
+
+        private static bool RightClickHook(Func<object, int, int, bool> orig, object self, int i, int j)
+        {
+            Player player = Main.LocalPlayer;
+
+            if (!DownedPolaris)
+            {
+                Main.NewText(Language.GetTextValue("Mods.InfernalEclipseAPI.WelcomeMessage.LichMessage"), Color.LightBlue);
+                return false;
+            }
+
+            return orig(self, i, j);
+        }
+
+        public static bool DownedAdvisor => SOTSWorld.downedAdvisor;
+        public static bool DownedPolaris => SOTSWorld.downedAmalgamation;
     }
 }

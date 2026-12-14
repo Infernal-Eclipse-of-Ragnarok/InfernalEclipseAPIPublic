@@ -1,7 +1,6 @@
-﻿using System.Security.Policy;
-using CalamityMod.Tiles.Ores;
+﻿using CalamityMod.Tiles.Ores;
+using InfernalEclipseAPI.Core.Configs;
 using InfernalEclipseAPI.Core.Systems;
-using Terraria;
 using Terraria.ObjectData;
 
 namespace InfernalEclipseAPI.Common.Balance
@@ -10,10 +9,22 @@ namespace InfernalEclipseAPI.Common.Balance
     {
         public override void SetStaticDefaults()
         {
+            TileID.Sets.Ore[TileID.LunarOre] = true;
+
             if (InfernalConfig.Instance.BossKillCheckOnOres)
             {
                 TileID.Sets.CanBeClearedDuringOreRunner[TileID.Meteorite] = true;
                 TileID.Sets.CanBeClearedDuringOreRunner[ModContent.TileType<ExodiumOre>()] = true;
+            }
+
+            if (InfernalCrossmod.SOTS.Loaded)
+            {
+                Mod sots = InfernalCrossmod.SOTS.Mod;
+
+                TileID.Sets.Ore[sots.Find<ModTile>("VibrantOreTile").Type] = true;
+                TileID.Sets.Ore[sots.Find<ModTile>("FrigidIceTile").Type] = true;
+                TileID.Sets.Ore[sots.Find<ModTile>("FrigidIceTileSafe").Type] = true;
+                TileID.Sets.Ore[sots.Find<ModTile>("PhaseOreTile").Type] = true;
             }
         }
 
@@ -45,16 +56,19 @@ namespace InfernalEclipseAPI.Common.Balance
                     }
                 }
 
+                if (InfernalCrossmod.Thorium.Loaded)
+                {
+                    if (tile == InfernalCrossmod.Thorium.Mod.Find<ModTile>("Aquaite").Type)
+                        return NPC.downedBoss2 || Main.hardMode;
+                }
+
                 switch (tile)
                 {
                     case 37:
-                        return NPC.downedBoss2 || Main.hardMode;
                     case 58:
                         return NPC.downedBoss2 || Main.hardMode;
                     case 408:
                         return NPC.downedMoonlord;
-                    case 659:
-                        return NPC.downedBoss2 || Main.hardMode;
                     case TileID.AlchemyTable:
                     case TileID.BewitchingTable:
                         return NPC.downedBoss3 || Main.hardMode;
@@ -94,8 +108,6 @@ namespace InfernalEclipseAPI.Common.Balance
                         return NPC.downedBoss2 || Main.hardMode;
                     case 408:
                         return NPC.downedMoonlord;
-                    case 659:
-                        return NPC.downedBoss2 || Main.hardMode;
                     case TileID.AlchemyTable:
                     case TileID.BewitchingTable:
                         return NPC.downedBoss3 || Main.hardMode;

@@ -38,6 +38,11 @@ namespace InfernalEclipseAPI.Content.Buffs
                 }
             }
 
+            if (player.mount.Active)
+            {
+                player.mount.Dismount(player);
+            }
+
             static bool IsPlatform(int tileType)
             {
                 return tileType == TileID.Platforms || tileType == TileID.PlanterBox;

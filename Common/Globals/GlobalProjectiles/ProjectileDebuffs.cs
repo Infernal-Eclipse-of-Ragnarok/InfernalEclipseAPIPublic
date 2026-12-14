@@ -1,5 +1,8 @@
-﻿using CalamityMod.Projectiles.Melee.MaceFlails;
-using InfernalEclipseAPI.Content.Buffs;
+﻿using CalamityMod.Buffs.DamageOverTime;
+using CalamityMod.Projectiles.Melee.MaceFlails;
+using IL.CalamityMod.Buffs.DamageOverTime;
+using InfernalEclipseAPI.Content.Buffs.Tag;
+using InfernalEclipseAPI.Core.Systems;
 using ThoriumMod;
 
 namespace InfernalEclipseAPI.Common.GlobalProjectiles
@@ -7,21 +10,16 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles
     //Wardrobe Hummus
     public class ProjectileDebuffs : GlobalProjectile
     {
-        public override bool IsLoadingEnabled(Mod mod)
-        {
-            return !ModLoader.TryGetMod("WHummusMultiModBalancing", out _);
-        }
-
         public override bool InstancePerEntity => true;
 
         public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (projectile.type == ProjectileID.HoundiusShootius)
+            if (projectile.type == ProjectileID.HoundiusShootius && !InfernalCrossmod.Hummus.Loaded)
             {
                 target.AddBuff(BuffID.Electrified, 120);
             }
 
-            if (ModLoader.TryGetMod("ThoriumMod", out Mod thoriumMod))
+            if (ModLoader.TryGetMod("ThoriumMod", out Mod thoriumMod) && !InfernalCrossmod.Hummus.Loaded)
             {
                 if (projectile.type == thoriumMod.Find<ModProjectile>("ThunderTalonPro").Type)
                 {
@@ -109,15 +107,23 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles
                     {
                         target.AddBuff(BuffID.Poisoned, 120);
                     }
+
+                    if (projectile.type == (thoriumMod.Find<ModProjectile>("SandweaversTiaraPro")?.Type ?? -1))
+                    {
+                        target.AddBuff(calamity1.Find<ModBuff>("ArmorCrunch")?.Type ?? -1, 180);
+                    }
+
+                    if (projectile.type == (calamity1.Find<ModProjectile>("PolypLauncherProjectile")?.Type ?? -1))
+                    {
+                        target.AddBuff(thoriumMod.Find<ModBuff>("Stunned")?.Type ?? -1, 60);
+                    }
                 }
             }
 
+            /*
             // Check if all mods are loaded before continuing.
-            if (ModLoader.TryGetMod("RagnarokMod", out Mod ragnarokMod) &&
-                ModLoader.TryGetMod("CalamityMod", out Mod calamityMod) &&
-                ModLoader.TryGetMod("ThoriumMod", out Mod thoriumMod2))
+            if (ModLoader.TryGetMod("RagnarokMod", out Mod ragnarokMod) && ModLoader.TryGetMod("CalamityMod", out Mod calamityMod) &&  ModLoader.TryGetMod("ThoriumMod", out Mod thoriumMod2))
             {
-
                 // Helper function for modular lookups
                 void TryApplyBuff(string projName, Mod modProj, string buffName, Mod modBuff, int time)
                 {
@@ -137,22 +143,21 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles
                 TryApplyBuff("AstralRipperPro", ragnarokMod, "AstralInfectionDebuff", calamityMod, 180);
                 TryApplyBuff("AstralRipperStarPro", ragnarokMod, "AstralInfectionDebuff", calamityMod, 120);
 
-                // Nightmare Freezer variants: GlacialState + Cursed Inferno
+                // Nightmare Freezer variants: Frozen + Cursed Inferno
                 var freezerPro2 = ragnarokMod.Find<ModProjectile>("NightmareFreezerPro2");
                 var freezerPro3 = ragnarokMod.Find<ModProjectile>("NightmareFreezerPro3");
                 var freezerPro = ragnarokMod.Find<ModProjectile>("NightmareFreezerPro");
-                var glacialState = calamityMod.Find<ModBuff>("GlacialState");
+                var frozen = BuffID.Frozen;
 
-                if ((freezerPro != null && projectile.type == freezerPro.Type) && glacialState != null)
+                if ((freezerPro != null && projectile.type == freezerPro.Type))
                 {
-                    target.AddBuff(glacialState.Type, 60);
+                    target.AddBuff(frozen, 60);
                     target.AddBuff(BuffID.Frostburn, 300);
                 }
                 else if ((freezerPro2 != null && projectile.type == freezerPro2.Type) ||
                          (freezerPro3 != null && projectile.type == freezerPro3.Type))
                 {
-                    if (glacialState != null)
-                        target.AddBuff(glacialState.Type, 30);
+                    target.AddBuff(frozen, 30);
                     target.AddBuff(BuffID.Frostburn, 300);
                 }
 
@@ -200,8 +205,9 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles
                         target.AddBuff(nightwither.Type, 180);
                 }
             }
+            */
 
-            if (ModLoader.TryGetMod("CalamityBardHealer", out Mod bardhealer) && ModLoader.TryGetMod("CalamityMod", out Mod calamity2))
+            if (ModLoader.TryGetMod("CalamityBardHealer", out Mod bardhealer) && ModLoader.TryGetMod("CalamityMod", out Mod calamity2) && !InfernalCrossmod.Hummus.Loaded)
             {
                 if (projectile.type == (bardhealer.Find<ModProjectile>("ExoSound")?.Type ?? -1))
                 {
@@ -237,38 +243,70 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles
                 }
             }
 
-            if (ModLoader.TryGetMod("CatalystMod", out Mod catalysyt))
+            if (ModLoader.TryGetMod("CatalystMod", out Mod catalyst) && !InfernalCrossmod.Hummus.Loaded)
             {
-                if (projectile.type == (catalysyt.Find<ModProjectile>("CoralCrusherProjectile")?.Type ?? -1))
+                if (projectile.type == (catalyst.Find<ModProjectile>("CoralCrusherProjectile")?.Type ?? -1))
                 {
-                    target.AddBuff(ModContent.BuffType<DefaultSummonTag>(), 300);
-                    target.GetGlobalNPC<TaggedNPC>().summonTagDamage = 4f;
+                    target.AddBuff(ModContent.BuffType<CoralCrusherTag>(), 240);
                 }
 
-                if (projectile.type == (catalysyt.Find<ModProjectile>("ResonantStrikerProjectile")?.Type ?? -1))
+                if (projectile.type == (catalyst.Find<ModProjectile>("PrismBreakProjectile")?.Type ?? -1))
                 {
-                    target.AddBuff(ModContent.BuffType<DefaultSummonTag>(), 300);
-                    target.GetGlobalNPC<TaggedNPC>().summonTagDamage = 8f;
+                    target.AddBuff(ModContent.BuffType<PrismBreakTag>(), 240);
+                }
+                if (projectile.type == (catalyst.Find<ModProjectile>("CongeledCorruptProjectile")?.Type ?? -1)
+                    || projectile.type == (catalyst.Find<ModProjectile>("CongeledCrimsonProjectile")?.Type ?? -1))
+                {
+                    target.AddBuff(ModContent.BuffType<CongeledDuoWhipTag>(), 240);
                 }
 
-                if (projectile.type == (catalysyt.Find<ModProjectile>("BlossomsBlessingProjectile")?.Type ?? -1))
+                if (projectile.type == (catalyst.Find<ModProjectile>("UnderbiteSkull")?.Type ?? -1))
                 {
-                    target.AddBuff(ModContent.BuffType<DefaultSummonTag>(), 300);
-                    target.GetGlobalNPC<TaggedNPC>().summonTagDamage = 12f;
+                    target.AddBuff(ModContent.BuffType<UnderBiteTag>(), 240);
                 }
 
-                if (projectile.type == (catalysyt.Find<ModProjectile>("UnrelentingTormentProjectile")?.Type ?? -1))
+                if (projectile.type == (catalyst.Find<ModProjectile>("SandstoneReignsProjectile")?.Type ?? -1))
                 {
-                    target.AddBuff(ModContent.BuffType<DefaultSummonTag>(), 300);
-                    target.GetGlobalNPC<TaggedNPC>().summonTagDamage = 10f;
+                    target.AddBuff(ModContent.BuffType<SandstoneReignsTag>(), 240);
                 }
 
-                if (projectile.type == (catalysyt.Find<ModProjectile>("CatharsisProjectile")?.Type ?? -1)
-                    || projectile.type == (catalysyt.Find<ModProjectile>("HighCatharsisDown")?.Type ?? -1)
-                    || projectile.type == (catalysyt.Find<ModProjectile>("HighCatharsisUp")?.Type ?? -1))
+                if (projectile.type == (catalyst.Find<ModProjectile>("ResonantStrikerProjectile")?.Type ?? -1))
                 {
-                    target.AddBuff(ModContent.BuffType<DefaultSummonTag>(), 300);
-                    target.GetGlobalNPC<TaggedNPC>().summonTagDamage = 12f;
+                    target.AddBuff(ModContent.BuffType<ResonantStrikerTag>(), 240);
+                }
+
+                if (projectile.type == (catalyst.Find<ModProjectile>("BlossomsBlessingProjectile")?.Type ?? -1))
+                {
+                    target.AddBuff(ModContent.BuffType<BlossomsBlessingTag>(), 240);
+                }
+
+                if (projectile.type == (catalyst.Find<ModProjectile>("UnrelentingTormentProjectile")?.Type ?? -1))
+                {
+                    target.AddBuff(ModContent.BuffType<UnrelentingTormentTag>(), 240);
+                }
+                if (projectile.type == (catalyst.Find<ModProjectile>("CatharsisProjectile")?.Type ?? -1)
+                || projectile.type == (catalyst.Find<ModProjectile>("HighCatharsisDown")?.Type ?? -1)
+                    || projectile.type == (catalyst.Find<ModProjectile>("HighCatharsisUp")?.Type ?? -1))
+                {
+                    target.AddBuff(ModContent.BuffType<CatharsisTag>(), 240);
+                }
+            }
+
+            if (ModLoader.TryGetMod("WulfrumExpansion", out Mod overdrive))
+            {
+                if (projectile.type == (overdrive.Find<ModProjectile>("ArcScepterBeam")?.Type ?? -1))
+                {
+                    target.AddBuff(ModContent.BuffType<StaticDischarge>(), 180);
+                }
+
+                if (projectile.type == (overdrive.Find<ModProjectile>("FriendlyWulfrumLaser")?.Type ?? -1))
+                {
+                    target.AddBuff(ModContent.BuffType<StaticDischarge>(), 60);
+                }
+
+                if (projectile.type == (overdrive.Find<ModProjectile>("WulfrumShrapnel")?.Type ?? -1))
+                {
+                    target.AddBuff(ModContent.BuffType<CalamityMod.Buffs.DamageOverTime.HeavyBleeding>(), 60);
                 }
             }
         }

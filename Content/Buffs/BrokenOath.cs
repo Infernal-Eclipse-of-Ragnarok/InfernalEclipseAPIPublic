@@ -1,4 +1,7 @@
-﻿namespace InfernalEclipseAPI.Content.Buffs
+﻿using InfernalEclipseAPI.Core.Systems;
+using ThoriumRework;
+
+namespace InfernalEclipseAPI.Content.Buffs
 {
     [ExtendsFromMod("ThoriumMod")]
     public class BrokenOath : ModBuff
@@ -10,15 +13,12 @@
             Main.buffNoTimeDisplay[Type] = false;
             BuffID.Sets.NurseCannotRemoveDebuff[Type] = true;
         }
+    }
 
-        public override void Update(Player player, ref int buffIndex)
-        {
-            // -10 bonus healing while debuffed
-            var thor = player.GetModPlayer<ThoriumMod.ThoriumPlayer>();
-            if (thor != null)
-            {
-                thor.healBonus -= 10;
-            }
-        }
+    [JITWhenModsEnabled(InfernalCrossmod.ThoriumRework.Name)]
+    [ExtendsFromMod(InfernalCrossmod.ThoriumRework.Name)]
+    public static class LunateCharmChecker
+    {
+        public static bool PlayerHasLunateCharm(Player player) => player.GetModPlayer<ThoriumPlayer>().lunateCharm; 
     }
 }

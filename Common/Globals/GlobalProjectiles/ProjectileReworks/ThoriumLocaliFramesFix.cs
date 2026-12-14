@@ -17,40 +17,45 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles.ProjectileReworks
             int pro3type = thorium.Find<ModProjectile>("EchoWave")?.Type ?? -1;
             int pro4type = thorium.Find<ModProjectile>("PyroExplosion2")?.Type ?? -1;
             int pro5type = thorium.Find<ModProjectile>("PyroBurst")?.Type ?? -1;
+            int pro6type = thorium.Find<ModProjectile>("CalaverasPro")?.Type ?? -1;
+            int pro7type = thorium.Find<ModProjectile>("CalaverasPro2")?.Type ?? -1;
+            int pro8type = thorium.Find<ModProjectile>("DragonsWailPro")?.Type ?? -1;
+            int pro9type = thorium.Find<ModProjectile>("ScholarsHarpPro")?.Type ?? -1;
+            int pro10type = thorium.Find<ModProjectile>("AcousticWave")?.Type ?? -1;
+            int pro11type = thorium.Find<ModProjectile>("RiffWeaverPro")?.Type ?? -1;
+            int pro12type = thorium.Find<ModProjectile>("RiffWeaverPro2")?.Type ?? -1;
+            int pro13type = thorium.Find<ModProjectile>("RiffWeaverPro3")?.Type ?? -1;
+            int pro14type = thorium.Find<ModProjectile>("HellBellPro")?.Type ?? -1;
+            int pro15type = thorium.Find<ModProjectile>("TerraScythePro")?.Type ?? -1;
+            int pro16type = thorium.Find<ModProjectile>("ZTerraScythePro")?.Type ?? -1;
+            int pro17type = thorium.Find<ModProjectile>("NaiadShivPro")?.Type ?? -1;
+            int pro18type = thorium.Find<ModProjectile>("GaussFlingerPro")?.Type ?? -1;
+            int pro19type = thorium.Find<ModProjectile>("KinetoscythePro")?.Type ?? -1;
+            int pro20type = thorium.Find<ModProjectile>("KinetoscythePro2")?.Type ?? -1;
+            int pro21type = thorium.Find<ModProjectile>("OmenPro")?.Type ?? -1;
+            int pro22type = thorium.Find<ModProjectile>("PaperExplosivePro")?.Type ?? -1;
+            int pro23type = thorium.Find<ModProjectile>("PaperExplosivePro2")?.Type ?? -1;
+            int pro25type = thorium.Find<ModProjectile>("CorruptlingStaffPro")?.Type ?? -1;
 
-            if (projectile.type == pro1Type)
+            if (projectile.type == pro1Type || projectile.type == pro13type || projectile.type == pro3type || projectile.type == pro4type || projectile.type == pro5type || projectile.type == pro21type)
             {
                 projectile.usesLocalNPCImmunity = true;
                 projectile.localNPCHitCooldown = 20;
-
-                //Make sure it's NOT using static ID-based immunity
                 projectile.usesIDStaticNPCImmunity = false;
             }
 
-            if (projectile.type == pro2Type)
+            if (projectile.type == pro2Type || projectile.type == pro16type || projectile.type == pro19type || projectile.type == pro20type || projectile.type == pro23type)
             {
                 projectile.usesLocalNPCImmunity = true;
                 projectile.localNPCHitCooldown = 10;
-
-                //Make sure it's NOT using static ID-based immunity
                 projectile.usesIDStaticNPCImmunity = false;
             }
 
-            if (projectile.type == pro3type)
+            if (projectile.type == pro6type || projectile.type == pro7type || projectile.type == pro8type || projectile.type == pro9type || projectile.type == pro10type || projectile.type == pro11type || projectile.type == pro12type || projectile.type == pro14type || 
+                projectile.type == pro15type || projectile.type == pro17type || projectile.type == pro18type || projectile.type == pro22type || projectile.type == pro25type)
             {
                 projectile.usesLocalNPCImmunity = true;
-                projectile.localNPCHitCooldown = 20;
-
-                //Make sure it's NOT using static ID-based immunity
-                projectile.usesIDStaticNPCImmunity = false;
-            }
-
-            if (projectile.type == pro4type || projectile.type == pro5type)
-            {
-                projectile.usesLocalNPCImmunity = true;
-                projectile.localNPCHitCooldown = 20;
-
-                //Make sure it's NOT using static ID-based immunity
+                projectile.localNPCHitCooldown = 40;
                 projectile.usesIDStaticNPCImmunity = false;
             }
 
@@ -60,6 +65,7 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles.ProjectileReworks
 
                 int rework1Type = thoriumRework.Find<ModProjectile>("ValadiumHeavyScytheWave")?.Type ?? -1;
                 int rework2Type = thoriumRework.Find<ModProjectile>("ValadiumHeavyScythe")?.Type ?? -1;
+                int rework3Type = thorium.Find<ModProjectile>("GraniteCharge")?.Type ?? -1;
 
                 if (projectile.type == rework1Type)
                 {
@@ -70,7 +76,7 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles.ProjectileReworks
                     projectile.usesIDStaticNPCImmunity = false;
                 }
 
-                if (projectile.type == rework2Type)
+                if (projectile.type == rework2Type || projectile.type == rework3Type)
                 {
                     projectile.usesLocalNPCImmunity = true;
                     projectile.localNPCHitCooldown = 60;

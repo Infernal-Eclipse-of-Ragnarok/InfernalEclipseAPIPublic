@@ -1,34 +1,38 @@
-﻿using CalamityMod.Items.SummonItems;
-using CalamityMod.Items.Tools.ClimateChange;
-using CalamityMod.Items.Materials;
-using CalamityMod.Tiles.Furniture.CraftingStations;
-using InfernumMode.Content.Items.Weapons.Magic;
-using CalamityMod.Items.Mounts;
+﻿using CalamityMod;
 using CalamityMod.Items.Accessories;
-using CalamityMod;
-using CalamityMod.Items.Weapons.Rogue;
-using CalamityMod.Items.Weapons.Melee;
-using CalamityMod.Items.Weapons.Magic;
 using CalamityMod.Items.Accessories.Wings;
+using CalamityMod.Items.DraedonMisc;
+using CalamityMod.Items.LabFinders;
+using CalamityMod.Items.Materials;
+using CalamityMod.Items.Mounts;
 using CalamityMod.Items.PermanentBoosters;
+using CalamityMod.Items.Placeables;
+using CalamityMod.Items.Placeables.SunkenSea;
+using CalamityMod.Items.Potions;
+using CalamityMod.Items.SummonItems;
+using CalamityMod.Items.Tools.ClimateChange;
+using CalamityMod.Items.Weapons.Magic;
+using CalamityMod.Items.Weapons.Melee;
+using CalamityMod.Items.Weapons.Ranged;
+using CalamityMod.Items.Weapons.Rogue;
 using CalamityMod.Items.Weapons.Summon;
+using CalamityMod.Tiles.Furniture.CraftingStations;
 using InfernalEclipseAPI.Content.Items.Accessories.ChromaticMassInABottle;
+using InfernalEclipseAPI.Content.Items.Consumables;
+using InfernalEclipseAPI.Content.Items.Materials;
+using InfernalEclipseAPI.Content.Items.Other;
 using InfernalEclipseAPI.Content.Items.Weapons.BossRush.NovaBomb;
 using InfernalEclipseAPI.Content.Items.Weapons.BossRush.Swordofthe14thGlitch;
-using CalamityMod.Items.DraedonMisc;
-using CalamityMod.Items.Placeables;
-using InfernalEclipseAPI.Content.Items.Weapons.Magic.ChaosBlaster;
-using InfernalEclipseAPI.Content.Items.Weapons.Nameless.NebulaGigabeam;
 using InfernalEclipseAPI.Content.Items.Weapons.Legendary.Lycanroc;
 using InfernalEclipseAPI.Content.Items.Weapons.Legendary.StellarSabre;
+using InfernalEclipseAPI.Content.Items.Weapons.Magic.ChaosBlaster;
+using InfernalEclipseAPI.Content.Items.Weapons.Nameless.NebulaGigabeam;
+using InfernalEclipseAPI.Core.Configs;
 using InfernalEclipseAPI.Core.Systems;
-using CalamityMod.Items.Potions;
-using InfernalEclipseAPI.Content.Items.Materials;
-using Terraria.Localization;
-using InfernalEclipseAPI.Content.Items.Consumables;
+using InfernumMode.Content.Items.Weapons.Magic;
 using SOTS;
-using CalamityMod.Items.Placeables.SunkenSea;
-using CalamityMod.Items.LabFinders;
+using System.Linq;
+using Terraria.Localization;
 
 namespace InfernalEclipseAPI.Common.Balance.Recipes
 {
@@ -58,6 +62,7 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
         public override void AddRecipes()
         {
             #region Vanilla
+            /*
             Recipe.Create(ItemID.Terragrim)
                 .AddIngredient(ItemID.EnchantedSword, 1)
                 .AddIngredient(ItemID.JungleSpores, 5)
@@ -66,6 +71,7 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                 .AddIngredient(ItemID.FossilOre, 3)
                 .AddTile(TileID.Anvils)
                 .Register();
+            */
 
             Recipe.Create(ItemID.TinkerersWorkshop)
                 .AddIngredient<AbandonedWorkshop>()
@@ -85,9 +91,9 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                 Recipe.Create(ModContent.ItemType<Rock>(), 2)
                     .AddIngredient<Rock>()
                     .AddIngredient(ItemID.StoneBlock, 30)
+                    .AddIngredient<AlloyofEden>()
                     .AddIngredient<YharonSoulFragment>(5)
-                    .AddIngredient(noxus.Find<ModItem>("MetallicChunk"))
-                    .AddIngredient<PrimordialOrchid>()
+                    .AddCondition(SpellbookGatedRecipe.ConstructRecipeCondition(out Func<bool> condition), condition)
                     .AddTile(noxus.Find<ModTile>("StarlitForgeTile"))
                     .DisableDecraft()
                     .Register();
@@ -179,6 +185,17 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
             #region Thorium
             if (ModLoader.TryGetMod("ThoriumMod", out Mod thorium))
             {
+                if (InfernalConfig.Instance.ThoriumBalanceChangess)
+                {
+                    Recipe omegaCore = Recipe.Create(thorium.Find<ModItem>("TheOmegaCore").Type);
+                    if (InfernalCrossmod.NoxusBoss.Loaded)
+                        omegaCore.AddIngredient(InfernalCrossmod.NoxusBoss.Mod.Find<ModItem>("MetallicChunk"));
+                    omegaCore.AddIngredient(ModContent.ItemType<Rock>());
+                    omegaCore.AddIngredient<DreamEssence>();
+                    omegaCore.AddTile<DraedonsForge>();
+                    omegaCore.Register();
+                }
+
                 if (ModLoader.TryGetMod("ThoriumRework", out Mod thorRework) && !InfernalConfig.Instance.DisableBloodOrbPotions)
                 {
                     if (!InfernalConfig.Instance.ThoriumBalanceChangess)
@@ -191,13 +208,13 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                             .Register();
                     }
 
-                    thorium.TryFind("ManaBerry", out ModItem manaberry);
+
                     if (thorRework.TryFind("InspirationRegenerationPotion", out ModItem inspRegenPotion))
                     {
                         Recipe.Create(thorRework.Find<ModItem>("InspirationRegenerationPotion").Type)
                             .AddIngredient(ItemID.BottledWater)
                             .AddIngredient<BloodOrb>(10)
-                            .AddIngredient(manaberry.Type)
+                            .AddIngredient(thorium.Find<ModItem>("ManaBerry").Type)
                             .AddTile(TileID.AlchemyTable)
                             .AddCondition(Condition.DownedSkeletron)
                             .Register();
@@ -212,6 +229,18 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                         .AddIngredient(thorium.Find<ModItem>("AquaiteBar").Type, 10)
                         .AddTile(TileID.Anvils)
                         .Register();
+
+                    if (thorRework != null)
+                    {
+                        if (thorRework.TryFind("ZephyrWingsCosmetic", out ModItem wings))
+                        {
+                            Recipe.Create(wings.Type)
+                                .AddIngredient(ItemID.CreativeWings)
+                                .AddIngredient(ragnarok.Find<ModItem>("StormFeather"), 10)
+                                .AddTile(TileID.HeavyWorkBench)
+                                .Register();
+                        }
+                    }
                 }
             }
             #endregion
@@ -297,9 +326,22 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                         .AddTile(TileID.LunarCraftingStation)
                         .Register();
                 }
-                    
+
                 SOTSWormholeRecipes.Initialize();
             }
+            #endregion
+
+            #region Calamity Simple Whip Addon
+            /*
+            if (ModLoader.TryGetMod("CalamitySimpleWhipAddon", out Mod simpleWhipAddon))
+            {
+                Recipe.Create(simpleWhipAddon.Find<ModItem>("StrikerEmblem").Type)
+                    .AddIngredient(ItemID.BlandWhip)
+                    .AddIngredient(ItemID.SummonerEmblem)
+                    .AddTile(TileID.Anvils)
+                    .Register();
+            }
+            */
             #endregion
         }
 
@@ -312,7 +354,7 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
             foreach (var recipe in Main.recipe)
             {
                 #region tPackBuilder Subsititons
-                if (!ModLoader.TryGetMod("PackBuilder", out Mod tPack))
+                if (!ModLoader.HasMod("PackBuilder"))
                 {
                     if (recipe.HasResult(ModContent.ItemType<Kevin>()))
                     {
@@ -361,6 +403,8 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                         ItemID.InactiveStoneBlock,
                         ItemID.AlchemyTable,
                         ItemID.BewitchingTable,
+                        ItemID.Explosives,
+                        ItemID.GenderChangePotion
                     };
 
                     foreach (int item in lockUntilWorldEvil)
@@ -372,7 +416,7 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                     foreach (int item in lockUntilSkeletron)
                     {
                         if (recipe.HasResult(item))
-                            recipe.DecraftConditions.Add(Condition.DownedSkeletron);
+                            recipe.DecraftConditions.Add(SkeletronOrHardmode);
                     }
 
                 }
@@ -411,7 +455,7 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                     recipe.DecraftConditions.Add(Condition.DownedEowOrBoc);
                 }
 
-                if (recipe.HasResult(ModContent.ItemType<VoidofExtinction>()))
+                if (recipe.HasResult(ModContent.ItemType<Apollyon>()))
                 {
                     if (InfernalCrossmod.Clamity.Loaded)
                     {
@@ -419,17 +463,33 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                     }
                 }
 
-                if (InfernalConfig.Instance.CalamityRecipeTweaks)
+                if (thorium != null)
                 {
-                    if (recipe.HasResult<VampiricTalisman>() & !recipe.HasIngredient(ItemID.AvengerEmblem) & !InfernalConfig.Instance.MergeCraftingTrees)
-                    {
-                        recipe.RemoveIngredient(ModContent.ItemType<RogueEmblem>());
-                        recipe.AddIngredient(ItemID.AvengerEmblem);
-                    }
-
-                    if (recipe.HasResult<TheAmalgam>() && thorium != null)
+                    if (recipe.HasResult<TheAmalgam>())
                     {
                         recipe.AddIngredient(thorium.Find<ModItem>("SoulofPlight"), 5);
+                    }
+
+                    if (recipe.HasResult<OpalStriker>())
+                    {
+                        recipe.AddIngredient(thorium.Find<ModItem>("Opal"), 3);
+                    }
+
+                    if (recipe.HasResult<Portabulb>())
+                    {
+                        recipe.AddIngredient(thorium.Find<ModItem>("Petal"), 5);
+                    }
+
+                    if (recipe.HasResult<SunSpiritStaff>() && !InfernalCrossmod.Hummus.Loaded)
+                    {
+                        recipe.AddIngredient(thorium.Find<ModItem>("SandstoneIngot"), 8);
+                    }
+
+                    if (recipe.HasResult<Earth>())
+                    {
+                        recipe.AddIngredient(thorium.Find<ModItem>("InfernoEssence"));
+                        recipe.AddIngredient(thorium.Find<ModItem>("DeathEssence"));
+                        recipe.AddIngredient(thorium.Find<ModItem>("OceanEssence"));
                     }
                 }
 
@@ -439,14 +499,51 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                     {
                         recipe.DisableRecipe();
                     }
+
+                    if (recipe.HasResult<OntologicalDespoiler>())
+                    {
+                        recipe.AddIngredient(InfernalCrossmod.SOTS.Mod.Find<ModItem>("DissolvingNihility"));
+                    }
                 }
+
+                /*
+                if (InfernalConfig.Instance.CalamityBalanceChanges)
+                {
+                    if (recipe.HasResult<Moonshine>())
+                    {
+                        recipe.AddIngredient<LivingShard>();
+                    }
+
+                    if (recipe.HasResult<GrapeBeer>())
+                    {
+                        recipe.AddIngredient<StarblightSoot>(5);
+                    }
+                }
+                */
 
                 #region Calamity Ranger Expansion
                 if (ModLoader.TryGetMod("CalamityAmmo", out Mod calAmmo))
                 {
+                    if (recipe.HasResult(ItemID.PinkGel) && recipe.Mod == calAmmo)
+                        recipe.DisableRecipe();
+
                     if (recipe.HasResult(calAmmo.Find<ModItem>("HardTack")))
                     {
                         recipe.DisableDecraft();
+                    }
+
+                    if (recipe.HasResult(calAmmo.Find<ModItem>("HydrothermicArrow")) || recipe.HasResult(calAmmo.Find<ModItem>("HydrothermicBullet")))
+                    {
+                        recipe.DecraftConditions.Add(Condition.DownedGolem);
+
+                        if (InfernalConfig.Instance.CalamityBalanceChanges)
+                            recipe.DisableRecipe();
+                    }
+
+                    if (recipe.HasResult(calAmmo.Find<ModItem>("DivineArrow")) || recipe.HasResult(calAmmo.Find<ModItem>("DivineBullet")) || recipe.HasResult(calAmmo.Find<ModItem>("WeakAstralBullet")))
+                    {
+                        if (InfernalConfig.Instance.CalamityBalanceChanges)
+                            recipe.DisableRecipe();
                     }
 
                     if (InfernalConfig.Instance.MergeCraftingTrees)
@@ -470,6 +567,91 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                             recipe.AddTile(ModContent.TileType<DraedonsForge>());
                         }
                     }
+
+                    if (recipe.HasResult(calAmmo.Find<ModItem>("MushroomUnitedNations")))
+                    {
+                        recipe.RemoveIngredient(ItemID.ShroomiteBar);
+                        recipe.AddIngredient(ItemID.LunarBar, 10);
+                        recipe.AddIngredient(ItemID.FragmentVortex, 6);
+                    }
+
+                    if (recipe.HasResult(calAmmo.Find<ModItem>("NapalmBullet")))
+                    {
+                        for (int i = 0; i < recipe.requiredItem.Count; i++)
+                        {
+                            if (recipe.requiredItem[i].type == ItemID.EmptyBullet)
+                            {
+                                recipe.requiredItem[i].stack = 100;
+                            }
+                        }
+
+                        recipe.AddIngredient<UnholyCore>();
+
+                        int napalmType = calAmmo.Find<ModItem>("NapalmBullet").Type;
+                        recipe.ReplaceResult(napalmType, 100);
+                    }
+                }
+                #endregion
+
+                #region Calamity Simple Whip Addon
+                if (ModLoader.TryGetMod("CalamitySimpleWhipAddon", out Mod simpleWhipAddon))
+                {
+                    if (recipe.HasResult(simpleWhipAddon.Find<ModItem>("WoodenWhip")))
+                    {
+                        recipe.AddIngredient(ItemID.Hay, 5);
+                    }
+
+                    if (thorium != null)
+                    {
+                        if (recipe.HasResult(simpleWhipAddon.Find<ModItem>("MandibleLash")))
+                        {
+                            recipe.AddIngredient(thorium.Find<ModItem>("SandstoneIngot"), 8);
+                        }
+                    }
+
+                    if (recipe.HasResult(simpleWhipAddon.Find<ModItem>("AurelianSanctum")))
+                    {
+                        recipe.RemoveIngredient(ModContent.ItemType<ShadowspecBar>());
+                        if (InfernalCrossmod.NoxusBoss.Loaded)
+                        {
+                            recipe.AddIngredient<AlloyofEden>(3);
+                            recipe.AddCondition(SpellbookGatedRecipe.ConstructRecipeCondition(out Func<bool> condition), condition);
+                        }
+                        recipe.AddIngredient<Rock>(1);
+                    }
+
+                    if (recipe.HasResult(simpleWhipAddon.Find<ModItem>("Rubellus")))
+                    {
+                        recipe.AddIngredient(InfernalCrossmod.Calamity.Mod.Find<ModItem>("RuinousSoul"), 2);
+                    }
+
+                    if (InfernalConfig.Instance.CalamityBalanceChanges) 
+                    {
+                        ModItem[] bleachedAcessories =
+                        {
+                            GetItem(simpleWhipAddon, "BleachedNucleogenesis"),
+                            GetItem(simpleWhipAddon, "BleachedStatisCurse"),
+                            GetItem(simpleWhipAddon, "BleachedStarTaintedGenerator"),
+                            GetItem(simpleWhipAddon, "BleachedStarbusterCore"),
+                            GetItem(simpleWhipAddon, "BleachedNuclearFuelRod"),
+                            GetItem(simpleWhipAddon, "BleachedTheFirstShadowflame"),
+                            GetItem(simpleWhipAddon, "BleachedJellyChargedBattery"),
+                            GetItem(simpleWhipAddon, "BleachedVoltaicJelly"),
+
+                            //GetItem(simpleWhipAddon, "BuddyEmblem")
+                        };
+
+                        foreach (ModItem item in bleachedAcessories)
+                        {
+                            if (recipe.HasResult(item))
+                                recipe.DisableRecipe();
+                        }
+                    }
+
+                    /*
+                    if (recipe.HasResult(simpleWhipAddon.Find<ModItem>("StrikerEmblem")) && recipe.HasIngredient(ItemID.Daybloom))
+                        recipe.DisableRecipe();
+                    */
                 }
                 #endregion
 
@@ -483,53 +665,49 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                 }
                 #endregion
 
+                #region Hunt of the Old God
+                if (ModLoader.TryGetMod("CalamityHunt", out Mod calHunt))
+                {
+                    if (recipe.HasResult(calHunt.Find<ModItem>("PluripotentSpawnEgg")))
+                    {
+                        recipe.RemoveIngredient(calHunt.Find<ModItem>("ChromaticMass").Type);
+                        recipe.RemoveIngredient(ItemID.Gel);
+                        if (InfernalCrossmod.Catalyst.Loaded)
+                        {
+                            recipe.AddIngredient(InfernalCrossmod.Catalyst.Mod.Find<ModItem>("AstralCommunicator"));
+                        }
+                        recipe.AddIngredient(ItemID.QueenSlimeCrystal);
+                        recipe.AddIngredient<OverloadedSludge>();
+                        if (InfernalCrossmod.SOTS.Loaded)
+                        {
+                            recipe.AddIngredient(InfernalCrossmod.SOTS.Mod.Find<ModItem>("JarOfPeanuts").Type);
+                        }
+                        recipe.AddIngredient(ItemID.SlimeCrown);
+                        recipe.AddIngredient<PurifiedGel>(50);
+                        if (InfernalCrossmod.SOTS.Loaded)
+                        {
+                            recipe.AddIngredient(InfernalCrossmod.SOTS.Mod.Find<ModItem>("CorrosiveGel").Type, 50);
+                        }
+                        recipe.AddIngredient<BlightedGel>(50);
+                        recipe.AddIngredient(ItemID.PinkGel, 50);
+                        recipe.AddIngredient(ItemID.Gel, 100);
+                    }
+                }
+                #endregion
                 #endregion
 
                 #region Thorium
-                if (InfernalConfig.Instance.ThoriumBalanceChangess && thorium != null)
-                {
-                    if (recipe.HasResult<UnholyCore>())
-                    {
-                        recipe.AddIngredient(thorium.Find<ModItem>("SoulofPlight"), 1);
-                    }
-
-                    if (recipe.HasResult<MiracleMatter>() && !recipe.HasIngredient(thorium.Find<ModItem>("TerrariumCore")))
-                    {
-                        recipe.AddIngredient(thorium.Find<ModItem>("TerrariumCore"), 5);
-                    }
-
-                    if (!ModLoader.TryGetMod("WHummusMultiModBalancing", out _))
-                    {
-                        if (recipe.HasResult(ModContent.ItemType<ReboundingRainbow>()))
-                        {
-                            thorium.TryFind("TerraKnife", out ModItem terraKnife);
-                            recipe.AddIngredient(terraKnife.Type);
-                        }
-                    }
-                }
-
-                ModItem holySycthe = null;
                 if (thorium != null)
                 {
-                    //Materials
                     thorium.TryFind("NinjaEmblem", out ModItem ninjaEmblem);
                     thorium.TryFind("BloomWeave", out ModItem bloomWeave);
                     thorium.TryFind("MermaidCanteen", out ModItem mermaidCanteen);
-                    thorium.TryFind("TerrariumHolyScythe", out holySycthe);
                     thorium.TryFind("TitanicBar", out ModItem titanBar);
 
                     if (recipe.HasResult(thorium.Find<ModItem>("TerraScythe")) || recipe.HasResult(thorium.Find<ModItem>("TerraKnife")))
                     {
                         recipe.RemoveIngredient(ModContent.ItemType<LivingShard>());
                         recipe.AddIngredient<LivingShard>(12);
-                    }
-
-                    if (InfernalConfig.Instance.MergeCraftingTrees)
-                    {
-                        if (recipe.HasResult(ModContent.ItemType<LifeAlloy>()))
-                        {
-                            recipe.AddIngredient(titanBar, 1);
-                        }
                     }
 
                     if (recipe.HasIngredient<DepthCells>() && !recipe.HasIngredient(thorium.Find<ModItem>("AbyssalChitin")))
@@ -542,116 +720,67 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                         recipe.AddIngredient<SeaPrism>(5);
                     }
 
-                    if (recipe.HasResult<BloodstoneCore>())
+                    if (recipe.HasIngredient<Bloodstone>())
                     {
-                        recipe.AddIngredient(thorium.Find<ModItem>("BloodCell"));
+                        int count = recipe.requiredItem.Where(i => i.type == ModContent.ItemType<Bloodstone>()).Sum(i => i.stack);
+                        int stackSize = count / 2;
+
+                        if (stackSize > 0)
+                            recipe.AddIngredient(thorium.Find<ModItem>("BloodCell"), stackSize);
                     }
 
-                    if (InfernalConfig.Instance.DisableDuplicateContent)
+                    if (recipe.HasResult<AuricBar>())
                     {
-                        if (thorium.TryFind("CobaltThrowingSpear", out ModItem cbthrowspear))
-                        {
-                            if (recipe.HasResult(cbthrowspear))
-                                recipe.DisableRecipe();
-                        }
-
-                        if (thorium.TryFind("PalladiumThrowingSpear", out ModItem palthrowspear))
-                        {
-                            if (recipe.HasResult(palthrowspear))
-                                recipe.DisableRecipe();
-                        }
-
-                        if (thorium.TryFind("IronTomahawk", out ModItem ironToma))
-                        {
-                            if (recipe.HasResult(ironToma))
-                            {
-                                recipe.DisableRecipe();
-                            }
-                        }
-
-                        if (thorium.TryFind("LeadTomahawk", out ModItem leadToma))
-                        {
-                            if (recipe.HasResult(leadToma))
-                            {
-                                recipe.DisableRecipe();
-                            }
-                        }
-
-                        //if (thorium.TryFind("LodestoneJavelin", out ModItem lodeJav))
-                        //    if (recipe.HasResult(lodeJav))
-                        //        recipe.DisableRecipe();
-
-                        //if (thorium.TryFind("ValadiumThrowingAxe", out ModItem valdiumAxe))
-                        //    if (recipe.HasResult(valdiumAxe))
-                        //        recipe.DisableRecipe();
-
-                        if (thorium.TryFind("AromaticBulb", out ModItem bulb))
-                        {
-                            if (recipe.HasResult(bulb))
-                                recipe.DisableRecipe();
-                        }
-
-                        string[] coatings =
-                        {
-                            "DeepFreezeCoatingItem",
-                            "ExplosiveCoatingItem",
-                            "GorgonCoatingItem",
-                            "SporeCoatingItem",
-                            "ToxicCoatingItem",
-                        };
-
-                        foreach (string coating in coatings)
-                            if (thorium.TryFind(coating, out ModItem coatingItem))
-                                if (recipe.HasResult(coatingItem))
-                                    recipe.DisableRecipe();
-
-                        if (thorium.TryFind("AdamantiteGlaive", out ModItem adamGlaive))
-                            if (recipe.HasResult(adamGlaive))
-                                recipe.DisableRecipe();
-
-                        if (thorium.TryFind("TitaniumGlaive", out ModItem titanGlaive))
-                            if (recipe.HasResult(titanGlaive))
-                                recipe.DisableRecipe();
-
-                        string[] disabledItems =
-                        {
-                            "KineticPotion",
-                            //"ChlorophyteTomahawk",
-                            "DemonBloodBow",
-                            //"MyceliumGatlingGun",
-                            "TimeWarp",
-                            "MoltenKnife"
-                        };
-
-                        foreach (string item in disabledItems)
-                            if (thorium.TryFind(item, out ModItem tempItem))
-                                if (recipe.HasResult(tempItem))
-                                    recipe.DisableRecipe();
-
-                        if (recipe.HasIngredient(thorium.Find<ModItem>("MoltenKnife")))
-                        {
-                            recipe.RemoveIngredient(thorium.Find<ModItem>("MoltenKnife").Type);
-                            recipe.AddIngredient<InfernalKris>();
-                        }
+                        recipe.RemoveIngredient(thorium.Find<ModItem>("InfernoEssence").Type);
+                        recipe.RemoveIngredient(thorium.Find<ModItem>("OceanEssence").Type);
+                        recipe.RemoveIngredient(thorium.Find<ModItem>("DeathEssence").Type);
                     }
 
                     if (InfernalConfig.Instance.ThoriumBalanceChangess)
                     {
-                        if (recipe.HasResult(ItemID.JungleHat) || recipe.HasResult(ItemID.JungleShirt) || recipe.HasResult(ItemID.JunglePants) || recipe.HasResult(thorium.Find<ModItem>("BountifulHarvest")) || recipe.HasResult(thorium.Find<ModItem>("MagickStaff")))
+                        if (recipe.HasResult<UnholyCore>())
+                        {
+                            recipe.AddIngredient(thorium.Find<ModItem>("SoulofPlight"), 1);
+                        }
+
+                        if (recipe.HasResult<MiracleMatter>() && !recipe.HasIngredient(thorium.Find<ModItem>("TerrariumCore")))
+                        {
+                            recipe.AddIngredient(thorium.Find<ModItem>("TerrariumCore"), 5);
+                        }
+
+                        /*
+                        if (recipe.HasResult(thorium.Find<ModItem>("LodestoneJavelin")))
+                        {
+                            recipe.ReplaceResult(thorium.Find<ModItem>("LodestoneJavelin"), 200);
+                        }
+
+                        if (recipe.HasResult(thorium.Find<ModItem>("ValadiumBattleAxe")))
+                        {
+                            recipe.ReplaceResult(thorium.Find<ModItem>("ValadiumBattleAxe"), 200);
+                        }
+                        */
+
+                        if (thorium.TryFind("KineticPotion", out ModItem kinetic))
+                            if (recipe.HasResult(kinetic))
+                                recipe.DisableRecipe();
+
+                        if (recipe.HasResult(ItemID.JungleHat) || recipe.HasResult(ItemID.JungleShirt) || recipe.HasResult(ItemID.JunglePants) || recipe.HasResult(thorium.Find<ModItem>("BountifulHarvest")) || recipe.HasResult(thorium.Find<ModItem>("JunglesWrath")))
                         {
                             recipe.RemoveTile(TileID.Anvils);
                             recipe.RemoveTile(TileID.WorkBenches);
                             recipe.AddTile(thorium.Find<ModTile>("ArcaneArmorFabricator"));
                         }
 
+                        /*
                         if (recipe.HasResult(thorium.Find<ModItem>("NecroticSkull")))
                         {
                             recipe.AddIngredient(ItemID.SoulofFright, 3);
                             recipe.RemoveTile(TileID.DemonAltar);
                             recipe.AddTile(TileID.MythrilAnvil);
                         }
+                        */
 
-                        if (recipe.HasResult(ModContent.ItemType<TheSponge>()) || recipe.HasResult(ModContent.ItemType<TheAmalgam>()))
+                        if (recipe.HasResult(ModContent.ItemType<TheSponge>()) || recipe.HasResult(ModContent.ItemType<TheAmalgam>()) || recipe.HasResult(ModContent.ItemType<EclipseMirror>()))
                         {
                             recipe.AddIngredient(thorium.Find<ModItem>("DeathEssence").Type, 3);
                         }
@@ -661,8 +790,17 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                             recipe.AddIngredient(thorium.Find<ModItem>("InfernoEssence").Type, 3);
                         }
 
+                        if (recipe.HasResult(ModContent.ItemType<StatisVoidSash>()))
+                        {
+                            recipe.AddIngredient(thorium.Find<ModItem>("OceanEssence").Type, 3);
+                        }
+
                         if (InfernalCrossmod.SOTS.Loaded)
                         {
+                            if (thorium.TryFind("FrenzyPotion", out ModItem frenzy))
+                                if (recipe.HasResult(frenzy))
+                                    recipe.DisableRecipe();
+
                             if (recipe.HasResult(InfernalCrossmod.SOTS.Mod.Find<ModItem>("PutridCoin")) || recipe.HasResult(InfernalCrossmod.SOTS.Mod.Find<ModItem>("BloodstainedCoin")))
                             {
                                 recipe.RemoveTile(TileID.Anvils); ;
@@ -677,13 +815,15 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                                 recipe.AddIngredient(thorium.Find<ModItem>("InfernoEssence").Type, 3);
                             }
                         }
- 
+
                         if (!ModLoader.HasMod("WHummusMultiModBalancing"))
                         {
+                            /*
                             if (recipe.HasResult(thorium.Find<ModItem>("Nocturnal")) || recipe.HasResult(thorium.Find<ModItem>("Sanguine")))
                             {
                                 recipe.AddIngredient<PurifiedGel>(5);
                             }
+                            */
 
                             if (thorium.TryFind("ThrowingGuideVolume2", out ModItem rogue101v2))
                             {
@@ -989,6 +1129,129 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                                     recipe.AddIngredient(ItemID.BeetleHusk, 3);
                                 }
                             }
+
+                            if (recipe.HasResult(ModContent.ItemType<ReboundingRainbow>()))
+                            {
+                                recipe.AddIngredient(thorium.Find<ModItem>("TerraKnife"));
+                            }
+
+                            if (recipe.HasResult(thorium.Find<ModItem>("ClericsCross")))
+                            {
+                                recipe.RemoveIngredient(thorium.Find<ModItem>("PurifiedShards").Type);
+                                recipe.AddIngredient(ItemID.FallenStar, 3);
+                                recipe.AddIngredient(thorium.Find<ModItem>("Blood").Type);
+                            }
+
+                            if (recipe.HasResult(thorium.Find<ModItem>("Zunpet")))
+                            {
+                                recipe.RemoveIngredient(ItemID.HallowedBar);
+                            }
+                        }
+                    }
+
+                    if (InfernalConfig.Instance.MergeCraftingTrees)
+                    {
+                        if (recipe.HasResult(ModContent.ItemType<LifeAlloy>()))
+                        {
+                            recipe.AddIngredient(titanBar, 1);
+                        }
+                    }
+
+                    if (InfernalConfig.Instance.DisableDuplicateContent)
+                    {
+                        if (thorium.TryFind("CobaltThrowingSpear", out ModItem cbthrowspear))
+                        {
+                            if (recipe.HasResult(cbthrowspear))
+                                recipe.DisableRecipe();
+                        }
+
+                        if (thorium.TryFind("PalladiumThrowingSpear", out ModItem palthrowspear))
+                        {
+                            if (recipe.HasResult(palthrowspear))
+                                recipe.DisableRecipe();
+                        }
+
+                        if (thorium.TryFind("IronTomahawk", out ModItem ironToma))
+                        {
+                            if (recipe.HasResult(ironToma))
+                            {
+                                recipe.DisableRecipe();
+                            }
+                        }
+
+                        if (thorium.TryFind("LeadTomahawk", out ModItem leadToma))
+                        {
+                            if (recipe.HasResult(leadToma))
+                            {
+                                recipe.DisableRecipe();
+                            }
+                        }
+
+                        if (thorium.TryFind("AromaticBulb", out ModItem bulb))
+                        {
+                            if (recipe.HasResult(bulb))
+                                recipe.DisableRecipe();
+
+                            if (recipe.HasIngredient(bulb))
+                            {
+                                recipe.RemoveIngredient(bulb.Type);
+                                recipe.AddIngredient<Portabulb>();
+                            }
+                        }
+
+                        string[] coatings =
+                        {
+                            "DeepFreezeCoatingItem",
+                            "ExplosiveCoatingItem",
+                            "GorgonCoatingItem",
+                            "SporeCoatingItem",
+                            "ToxicCoatingItem",
+                        };
+
+                        foreach (string coating in coatings)
+                            if (thorium.TryFind(coating, out ModItem coatingItem))
+                                if (recipe.HasResult(coatingItem))
+                                    recipe.DisableRecipe();
+
+                        if (thorium.TryFind("AdamantiteGlaive", out ModItem adamGlaive))
+                            if (recipe.HasResult(adamGlaive))
+                                recipe.DisableRecipe();
+
+                        if (thorium.TryFind("TitaniumGlaive", out ModItem titanGlaive))
+                            if (recipe.HasResult(titanGlaive))
+                                recipe.DisableRecipe();
+
+                        string[] disabledItems =
+                        {
+                            //"ChlorophyteTomahawk",
+                            "DemonBloodBow",
+                            //"MyceliumGatlingGun",
+                            "TimeWarp",
+                            "MoltenKnife",
+                        };
+
+                        foreach (string item in disabledItems)
+                            if (thorium.TryFind(item, out ModItem tempItem))
+                                if (recipe.HasResult(tempItem))
+                                    recipe.DisableRecipe();
+
+                        if (recipe.HasIngredient(thorium.Find<ModItem>("MoltenKnife")))
+                        {
+                            recipe.RemoveIngredient(thorium.Find<ModItem>("MoltenKnife").Type);
+                            recipe.AddIngredient<InfernalKris>();
+                        }
+                    }
+
+                    if (InfernalConfig.Instance.DisableUnnecessaryContent)
+                    {
+                        if (recipe.HasResult(GetItem(thorium, "TitanBreastplate"))
+                         || recipe.HasResult(GetItem(thorium, "TitanGreaves"))
+                         || recipe.HasResult(GetItem(thorium, "TitanHeadgear"))
+                         || recipe.HasResult(GetItem(thorium, "TitanMask"))
+                         || recipe.HasResult(GetItem(thorium, "TitanHelmet"))
+                         || recipe.HasResult(GetItem(thorium, "TitanWings")))
+                        {
+                            recipe.DisableRecipe();
                         }
                     }
                 }
@@ -1025,6 +1288,7 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                             {
                                 recipe.AddIngredient(ModContent.ItemType<ChaosBlaster>());
                                 recipe.AddIngredient(ModContent.ItemType<NebulaGigabeam>());
+                                recipe.AddCondition(SpellbookGatedRecipe.ConstructRecipeCondition(out Func<bool> condition), condition);
                             }
                             recipe.AddIngredient(ModContent.ItemType<ChromaticMassInABottle>(), 1);
                             recipe.AddIngredient(ModContent.ItemType<Rock>(), 1);
@@ -1048,6 +1312,7 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
 
                     ragCal.TryFind("ExecutionerMark05", out ModItem exMark5);
                     ragCal.TryFind("ElementalReaper", out ModItem elementalReaper);
+                    thorium.TryFind("TerrariumHolyScythe", out ModItem holySycthe);
 
                     if (recipe.HasResult(exMark5) && holySycthe != null && !ModLoader.TryGetMod("WHummusMultiModBalancing", out _))
                     {
@@ -1069,32 +1334,56 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                 }
                 #endregion
 
-                #region Thorium Helheim (Thorium Bosses Reworked)
-                if (ModLoader.TryGetMod("ThoriumRework", out Mod thorRework) && InfernalConfig.Instance.ThoriumBalanceChangess)
+                #region Thorium Helheim
+                if (ModLoader.TryGetMod("ThoriumRework", out Mod thorRework))
                 {
-                    if (!ModLoader.TryGetMod("WHummusMultiModBalancing", out _))
+                    if (InfernalConfig.Instance.ThoriumBalanceChangess)
                     {
-                        if (thorRework.TryFind("Loudener", out ModItem loud))
+                        if (thorRework.TryFind("DeathsingerPotion", out ModItem deathSingerPotion) && recipe.HasResult(deathSingerPotion))
                         {
-                            if (recipe.HasResult(loud))
-                            {
-                                recipe.AddIngredient(thorium.Find<ModItem>("BronzeAlloyFragments"), 5);
-                            }
+                            recipe.DisableRecipe();
                         }
 
-                        if (thorRework.TryFind("ImpulseAmplifier", out ModItem impulse))
+                        if (!ModLoader.HasMod("WHummusMultiModBalancing"))
                         {
-                            if (recipe.HasResult(impulse))
+                            if (thorRework.TryFind("Loudener", out ModItem loud))
                             {
-                                recipe.RemoveIngredient(ItemID.Wire);
-                                recipe.AddIngredient(ModContent.ItemType<StormlionMandible>(), 1);
+                                if (recipe.HasResult(loud))
+                                {
+                                    recipe.AddIngredient(thorium.Find<ModItem>("BronzeAlloyFragments"), 5);
+                                }
+                            }
+
+                            if (thorRework.TryFind("ImpulseAmplifier", out ModItem impulse))
+                            {
+                                if (recipe.HasResult(impulse))
+                                {
+                                    recipe.RemoveIngredient(ItemID.Wire);
+                                    recipe.AddIngredient(ModContent.ItemType<StormlionMandible>(), 1);
+                                }
+                            }
+
+                            if (thorRework.TryFind("GildedFlyingFlute", out ModItem gff))
+                            {
+                                if (recipe.HasResult(gff))
+                                {
+                                    recipe.AddIngredient(ItemID.SoulofSight, 3);
+                                    recipe.AddIngredient(ItemID.SoulofMight, 3);
+                                    recipe.AddIngredient(ItemID.SoulofFright, 3);
+                                }
                             }
                         }
                     }
 
-                    if (thorRework.TryFind("DeathsingerPotion", out ModItem deathSingerPotion) && recipe.HasResult(deathSingerPotion))
+                    if (InfernalConfig.Instance.DisableUnnecessaryContent)
                     {
-                        recipe.DisableRecipe();
+                        if (recipe.HasResult(GetItem(thorRework, "TitanHat"))
+                         || recipe.HasResult(GetItem(thorRework, "TitanHood"))
+                         || recipe.HasResult(GetItem(thorRework, "TitanVisage"))
+                         || recipe.HasResult(GetItem(thorRework, "TitanVisor")))
+                        {
+                            recipe.DisableRecipe();
+                        }
                     }
                 }
                 #endregion
@@ -1102,6 +1391,8 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                 #region Calamity Bard Healer
                 if (ModLoader.TryGetMod("CalamityBardHealer", out Mod calBardHeal) && InfernalConfig.Instance.ThoriumBalanceChangess)
                 {
+                    thorium.TryFind("TerrariumHolyScythe", out ModItem holySycthe);
+
                     if (calBardHeal.TryFind("SongoftheAncients", out ModItem songAncinet))
                     {
                         if (recipe.HasResult(songAncinet))
@@ -1183,10 +1474,14 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                         if (recipe.HasResult(sots.Find<ModItem>("Tesseract")))
                         {
                             recipe.RemoveIngredient(ModContent.ItemType<AuricBar>());
-                            recipe.AddIngredient<ShadowspecBar>(5);
-                            if (InfernalCrossmod.NoxusBoss.Loaded)
-                                recipe.AddIngredient<PrimordialOrchid>(3);
+                            recipe.RemoveTile(TileID.LunarCraftingStation);
                             recipe.AddIngredient<Rock>();
+                            if (InfernalCrossmod.NoxusBoss.Loaded)
+                            {
+                                recipe.AddIngredient<AlloyofEden>(3);
+                                recipe.AddCondition(SpellbookGatedRecipe.ConstructRecipeCondition(out Func<bool> condition), condition);
+                            }
+                            recipe.AddTile(ModContent.TileType<DraedonsForge>());
                         }
 
                         if (recipe.HasResult(sots.Find<ModItem>("PurpleJellyfishStaff")))
@@ -1221,6 +1516,79 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                             recipe.AddIngredient<Necroplasm>(5);
                         }
 
+                        if (recipe.HasResult(sots.Find<ModItem>("FlowerCrown")))
+                        {
+                            recipe.AddIngredient<EssenceofHavoc>(4);
+                            recipe.RemoveTile(TileID.WorkBenches);
+                            recipe.AddTile(TileID.LivingLoom);
+                        }
+
+                        if (recipe.HasResult(sots.Find<ModItem>("WorldlyPolarizer")))
+                        {
+                            recipe.AddIngredient(sots.Find<ModItem>("HardlightAlloy"), 5);
+                            recipe.RemoveTile(TileID.Anvils);
+                            if (InfernalCrossmod.Thorium.Loaded)
+                            {
+                                recipe.RemoveTile(thorium.Find<ModTile>("ThoriumAnvil").Type);
+                            }
+                            recipe.AddTile(sots.Find<ModTile>("HardlightFabricatorTile"));
+                        }
+
+                        if (recipe.HasResult(sots.Find<ModItem>("ThermalPolarizer")))
+                        {
+                            recipe.AddIngredient<ScoriaBar>(5);
+                            recipe.RemoveTile(TileID.MythrilAnvil);
+                            if (InfernalCrossmod.Thorium.Loaded)
+                            {
+                                recipe.AddTile(thorium.Find<ModTile>("SoulForge").Type);
+                            }
+                            else
+                            {
+                                recipe.AddTile(TileID.AdamantiteForge);
+                            }
+                        }
+
+                        if (recipe.HasResult(sots.Find<ModItem>("ExoticPolarizer")))
+                        {
+                            recipe.AddIngredient<MeldBlob>(5);
+                            recipe.RemoveTile(TileID.MythrilAnvil);
+                            recipe.AddTile(TileID.LunarCraftingStation);
+                        }
+
+                        if (recipe.HasResult(sots.Find<ModItem>("UltimatePolarizer")))
+                        {
+                            recipe.AddIngredient(ItemID.LunarBar, 5);
+                            if (InfernalCrossmod.Catalyst.Loaded)
+                                recipe.AddIngredient(InfernalCrossmod.Catalyst.Mod.Find<ModItem>("MetanovaBar"), 5);
+                            recipe.AddIngredient(sots.Find<ModItem>("SanguiteBar"), 5);
+                            recipe.RemoveTile(TileID.TinkerersWorkbench);
+                            recipe.AddTile(TileID.LunarCraftingStation);
+                        }
+
+                        if (recipe.HasResult(sots.Find<ModItem>("CursedIcosahedron")))
+                        {
+                            recipe.AddIngredient(ItemID.Ectoplasm, 3);
+                        }
+
+                        if (recipe.HasResult(sots.Find<ModItem>("ShoeIce")))
+                        {
+                            recipe.RemoveTile(TileID.Anvils);
+                            recipe.AddTile(TileID.TinkerersWorkbench);
+                        }
+
+                        if (recipe.HasResult(sots.Find<ModItem>("BlinkPack")))
+                        {
+                            recipe.AddIngredient(ItemID.SoulofLight, 5);
+                            recipe.RemoveTile(sots.Find<ModTile>("HardlightFabricatorTile").Type);
+                            recipe.AddTile(TileID.MythrilAnvil);
+                        }
+
+                        if (recipe.HasResult(sots.Find<ModItem>("DissolvingBrillianceBlock")))
+                        {
+                            recipe.AddTile(TileID.LunarCraftingStation);
+                        }
+
+                        #region Soul of Plight Additions
                         if (recipe.HasResult(ItemID.TrueNightsEdge))
                             recipe.AddIngredient(sots.Find<ModItem>("SoulOfPlight"), 3);
 
@@ -1261,6 +1629,11 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                             
                         if (recipe.HasResult<VengefulSunStaff>())
                             recipe.AddIngredient(sots.Find<ModItem>("SoulOfPlight"), 3);
+
+                        if (recipe.HasResult<AngelTreads>())
+                        {
+                            recipe.AddIngredient(sots.Find<ModItem>("SoulOfPlight"));
+                        }
 
                         if (thorium != null)
                         {
@@ -1310,7 +1683,7 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                                 recipe.AddIngredient(sots.Find<ModItem>("SoulOfPlight"), 10);
                         }
 
-                        if (ModLoader.TryGetMod("CalamityHunt", out Mod calHunt))
+                        if (calHunt != null)
                         {
                             if (recipe.HasResult(calHunt.Find<ModItem>("GelatinousCatalyst")))
                                 recipe.AddIngredient(sots.Find<ModItem>("SoulOfPlight"), 3);
@@ -1322,17 +1695,18 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                                 recipe.AddIngredient(sots.Find<ModItem>("SoulOfPlight"), 1);
                         }
 
-                        if (ModLoader.TryGetMod("Clamity", out Mod clam))
-                        {
-                            if(recipe.HasResult(clam.Find<ModItem>("SoulBaguette")))
-                                recipe.AddIngredient(sots.Find<ModItem>("SoulOfPlight"), 1);
-                        }
+                        //if (ModLoader.TryGetMod("Clamity", out Mod clam))
+                        //{
+                        //    if(recipe.HasResult(clam.Find<ModItem>("SoulBaguette")))
+                        //        recipe.AddIngredient(sots.Find<ModItem>("SoulOfPlight"), 1); //not needed anymore i believe -Arkangel
+                        //}
 
                         if (ModLoader.TryGetMod("FishGunsPlus", out Mod fishGun))
                         {
                             if(recipe.HasResult(fishGun.Find<ModItem>("TrueMutantNightfish")))
                                 recipe.AddIngredient(sots.Find<ModItem>("SoulOfPlight"), 20);
                         }
+                        #endregion
                     }
                 }
                 #endregion
@@ -1349,6 +1723,31 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
                     }
                 }
                 #endregion
+
+                #region More Pylons
+                if (ModLoader.TryGetMod("EvilPylon", out Mod morePylon))
+                {
+                    if (recipe.HasResult(GetItem(morePylon, "BonePylon")))
+                    {
+                        recipe.DecraftConditions.Add(Condition.DownedSkeletron);
+                    }
+
+                    if (recipe.HasResult(GetItem(morePylon, "CorruptionPylon")))
+                    {
+                        recipe.DecraftConditions.Add(Condition.DownedEowOrBoc);
+                    }
+
+                    if (recipe.HasResult(GetItem(morePylon, "CrimsonPylon")))
+                    {
+                        recipe.DecraftConditions.Add(Condition.DownedEowOrBoc);
+                    }
+
+                    if (recipe.HasResult(GetItem(morePylon, "HellPylon")))
+                    {
+                        recipe.DecraftConditions.Add(Condition.DownedEowOrBoc);
+                    }
+                }
+                #endregion
             }
         }
 
@@ -1356,6 +1755,8 @@ namespace InfernalEclipseAPI.Common.Balance.Recipes
         {
             return mod.Find<ModItem>(name);
         }
+
+        private static readonly Condition SkeletronOrHardmode = new("Conditions.DownedSkeletron", () => NPC.downedBoss3 || Main.hardMode);
     }
 
     [JITWhenModsEnabled("SOTS")]

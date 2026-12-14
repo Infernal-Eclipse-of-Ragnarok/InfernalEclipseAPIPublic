@@ -11,11 +11,16 @@ using Terraria.Localization;
 using Microsoft.Xna.Framework;
 using CalamityMod;
 using Microsoft.Xna.Framework.Input;
+using InfernalEclipseAPI.Content.Items.Materials;
+using InfernalEclipseAPI.Content.Items.Other;
+using InfernalEclipseAPI.Core.Interfaces;
 
 namespace InfernalEclipseAPI.Content.Items.Weapons.BossRush.NovaBomb
 {
-    public class NovaBomb : ModItem
+    public class NovaBomb : ModItem, IVoidHybrid
     {
+        public int VoidCost => 50;
+
         public override void SetDefaults()
         {
             Item.width = 53;
@@ -83,17 +88,22 @@ namespace InfernalEclipseAPI.Content.Items.Weapons.BossRush.NovaBomb
         public override void AddRecipes()
         {
             Recipe recipe = CreateRecipe();
-            recipe.AddIngredient<AshesofAnnihilation>(3);
-            recipe.AddIngredient<MiracleMatter>(3);
-            if (ModLoader.TryGetMod("CalamityHunt", out Mod calamityHunt) && calamityHunt.TryFind("ChromaticMass", out ModItem ChormaticMass))
+            recipe.AddIngredient<MiracleMatter>();
+            if (ModLoader.TryGetMod("NoxusBoss", out Mod wotg))
             {
-                recipe.AddIngredient(ChormaticMass.Type, 3);
+                recipe.AddIngredient<AlloyofEden>();
+                recipe.AddCondition(SpellbookGatedRecipe.ConstructRecipeCondition(out Func<bool> condition), condition);
             }
-            else recipe.AddIngredient<ShadowspecBar>(3);
-            if (ModLoader.TryGetMod("NoxusPort", out Mod noxus)) recipe.AddIngredient(noxus.Find<ModItem>("EntropicBar").Type, 3);
-            if (ModLoader.TryGetMod("NoxusBoss", out Mod wotg)) recipe.AddIngredient(wotg.Find<ModItem>("MetallicChunk").Type);
+            else
+            {
+                if (ModLoader.TryGetMod("CalamityHunt", out Mod calamityHunt) && calamityHunt.TryFind("ChromaticMass", out ModItem ChormaticMass))
+                {
+                    recipe.AddIngredient(ChormaticMass.Type, 3);
+                }
+                else recipe.AddIngredient<ShadowspecBar>(3);
+            }
             recipe.AddIngredient<DarkPlasma>(10);
-            recipe.AddIngredient<MeldConstruct>(15);
+            recipe.AddIngredient<MeldBlob>(15);
             recipe.AddIngredient<Voidstone>(10);
             recipe.AddIngredient<Rock>();
             recipe.AddTile<DraedonsForge>();

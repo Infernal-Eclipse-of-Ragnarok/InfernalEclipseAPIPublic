@@ -13,6 +13,7 @@ using Luminance.Common.Utilities;
 using InfernalEclipseAPI.Content.Items.Weapons.BossRush.Swordofthe14thGlitch;
 using InfernalEclipseAPI.Core.Graphics.Primitives;
 using CalamityMod.Buffs.StatBuffs;
+using CalamityMod;
 
 
 namespace InfernalEclipseAPI.Content.Items.Weapons.Melee.SwordoftheCorrupted
@@ -290,7 +291,7 @@ namespace InfernalEclipseAPI.Content.Items.Weapons.Melee.SwordoftheCorrupted
             {
                 Vector2 dir = (Projectile.rotation - MathF.PI / 4f).ToRotationVector2();
                 Vector2 sweep = dir.RotatedBy((float)x.NonZeroSign() * (MathF.PI / 2f));
-                Dust d = Dust.NewDustPerfect(Projectile.Center + dir * Main.rand.NextFloat(28f, 74f) * Projectile.scale, 264);
+                Dust d = Dust.NewDustPerfect(Projectile.Center + dir * Main.rand.NextFloat(28f, 74f) * Projectile.scale, DustID.PortalBoltTrail);
                 d.velocity = sweep * 3f + Owner.velocity * 0.35f;
                 d.color = Color.Lerp(new Color(255, 96, 96), new Color(255, 32, 32), MathF.Sqrt(Main.rand.NextFloat(0.95f)));
                 d.scale = Main.rand.NextFloat(1f, 1.6f);
@@ -381,7 +382,9 @@ namespace InfernalEclipseAPI.Content.Items.Weapons.Melee.SwordoftheCorrupted
             if (DidFireThisAction || Time < fireTick)
                 return;
 
-            Vector2 spawn = Main.MouseWorld;
+            NPC npc = CalamityUtils.ClosestNPCAt(Main.MouseWorld, 500f, true, true);
+
+            Vector2 spawn = npc.Center;
             int cloneDmg = Scale(Projectile.damage, RageCloneDamageFactor);
             int slashDmg = Scale(Projectile.damage, BlackSlashDamageFactor);
 
@@ -434,7 +437,7 @@ namespace InfernalEclipseAPI.Content.Items.Weapons.Melee.SwordoftheCorrupted
 
                 AnimeHitVisualsCountdown = AnimeVisualsDuration;
                 ScreenShakeSystem.StartShakeAtPoint(target.Center, 6.4f);
-                Owner.SetImmuneTimeForAllTypes(Swordofthe14thGlitch.PlayerPostHitIFrameGracePeriod);
+                Owner.SetImmuneTimeForAllTypes(12);
             }
         }
 

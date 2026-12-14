@@ -14,11 +14,38 @@ using System.Collections.Generic;
 using InfernalEclipseAPI.Core.Utils;
 using Terraria.Localization;
 using Microsoft.Xna.Framework;
+using CalamityMod.Items.Potions.Alcohol;
+using CalamityMod;
+using InfernumMode.Content.Items.Misc;
+using Terraria;
+using InfernalEclipseAPI.Content.Items.Weapons.Catlight;
+using InfernalEclipseAPI.Content.Items.Other;
+using InfernalEclipseAPI.Content.Items.Accessories;
+using InfernalEclipseAPI.Core.Configs;
+using CalamityMod.Items.DraedonMisc;
+using Terraria.Audio;
+using CalamityMod.Tiles.DraedonSummoner;
+using CalamityMod.TileEntities;
 
 namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
 {
     public class InfernalGlobalItem : GlobalItem
     {
+        /*
+        public override void SetDefaults(Item item)
+        {
+            if (item.type == ModContent.ItemType<Moonshine>() && InfernalConfig.Instance.CalamityBalanceChanges)
+            {
+                item.value = Item.buyPrice(0, 1, 0, 0);
+            }
+
+            if (item.type == ModContent.ItemType<GrapeBeer>() && InfernalConfig.Instance.CalamityBalanceChanges)
+            {
+                item.value = Item.buyPrice(0, 0, 3, 0);
+            }
+        }
+        */
+
         public override bool CanUseItem(Item item, Player player)
         {
             if (InfernalCrossmod.FargosMutant.Loaded)
@@ -26,6 +53,9 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
                 if (item.type == InfernalCrossmod.FargosMutant.Mod.Find<ModItem>("SuspiciousSkull").Type && !NPC.downedBoss3)
                     return false;
             }
+
+            if (item.type == ModContent.ItemType<Wayfinder>() && player.Calamity().ZoneAbyss && !DownedBossSystem.downedYharon)
+                return false;
 
             return base.CanUseItem(item, player);
         }
@@ -50,6 +80,32 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
             return base.UseItem(item, player);
         }
 
+        public override bool ConsumeItem(Item item, Player player)
+        {
+            bool isConsumed = base.ConsumeItem(item, player);
+
+            if (isConsumed)
+            {
+                if (item.type == ModContent.ItemType<AuricQuantumCoolingCell>() || item.type == ModContent.ItemType<AdvancedDisplay>() || item.type == ModContent.ItemType<DecryptionComputer>() || item.type == ModContent.ItemType<VoltageRegulationSystem>() || item.type == ModContent.ItemType<LongRangedSensorArray>())
+                {
+                    Point placeTileCoords = Main.MouseWorld.ToTileCoordinates();
+                    Tile tile = CalamityUtils.ParanoidTileRetrieval(placeTileCoords.X, placeTileCoords.Y);
+                    float checkDistance = ((Player.tileRangeX + Player.tileRangeY) / 2f + player.blockRange) * 16f;
+
+                    if (Main.myPlayer == player.whoAmI && player.WithinRange(Main.MouseWorld, checkDistance) && tile.HasTile && tile.TileType == ModContent.TileType<CodebreakerTile>())
+                    {
+                        TECodebreaker codebreakerTileEntity = CalamityUtils.FindTileEntity<TECodebreaker>(placeTileCoords.X, placeTileCoords.Y, CodebreakerTile.Width, CodebreakerTile.Height, CodebreakerTile.SheetSquare);
+                        if (codebreakerTileEntity.ContainsAdvancedDisplay && codebreakerTileEntity.ContainsCoolingCell && codebreakerTileEntity.ContainsVoltageRegulationSystem && codebreakerTileEntity.ContainsDecryptionComputer && codebreakerTileEntity.ContainsSensorArray)
+                        {
+                            InfernalWorld.codebreakerCompleted = true;
+                        }
+                    }
+                }
+            }
+
+            return isConsumed;
+        }
+
         public override void ModifyItemLoot(Item item, ItemLoot itemLoot)
         {
             if (item.type == ModContent.ItemType<StarterBag>())
@@ -72,20 +128,27 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
                     }
                 }
 
-                itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<MenuMusicBox>()));
+                if (ModLoader.HasMod("SOTS"))
+                {
+                    itemLoot.Add(ItemDropRule.Common(InfernalCrossmod.SOTS.Mod.Find<ModItem>("WorldgenScanner").Type));
+                }
 
-                itemLoot.Add(ItemDropRule.ByCondition(new ProviPlayerCondition(), ModContent.ItemType<LoreProvi>()));
-                itemLoot.Add(ItemDropRule.ByCondition(new ProviPlayerCondition(), ModContent.ItemType<MysteriousDiary>()));
+                itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<MenuMusicBox>()));
+                itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<SoulDrivenHeadphonesEclipse>()));
 
                 itemLoot.Add(ItemDropRule.ByCondition(new SoltanPlayerCondition(), ModContent.ItemType<LoreDylan>()));
 
-                itemLoot.Add(ItemDropRule.ByCondition(new CheesePlayerCondition(), ModContent.ItemType<DeathWhistle>()));
+                itemLoot.Add(ItemDropRule.ByCondition(new DylanPlayerCondition(), ModContent.ItemType<SoltanBullyingSlip>()));
 
-                itemLoot.Add(ItemDropRule.ByCondition(new devListPlayerCondition(), ModContent.ItemType<InfernalTwilight>()));
+                itemLoot.Add(ItemDropRule.ByCondition(new CheesePlayerCondition(), ModContent.ItemType<DeathWhistle>()));
 
                 itemLoot.Add(ItemDropRule.ByCondition(new AkiraPlayerCondition(), ModContent.ItemType<PhantomMask>()));
                 itemLoot.Add(ItemDropRule.ByCondition(new AkiraPlayerCondition(), ModContent.ItemType<PhantomSuitCoat>()));
                 itemLoot.Add(ItemDropRule.ByCondition(new AkiraPlayerCondition(), ModContent.ItemType<PhantomSuitPants>()));
+
+                itemLoot.Add(ItemDropRule.ByCondition(new CatPlayerCondition(), ModContent.ItemType<Catlight>()));
+
+                itemLoot.Add(ItemDropRule.ByCondition(new DevListPlayerCondition(), ModContent.ItemType<InfernalTwilight>()));
             }
 
             /*
@@ -193,20 +256,77 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
                 InfernalWorld.craftedWorkshop = true;
             }
 
+            if (item.type == ModContent.ItemType<LoreAnniversaryOne>())
+            {
+                player.GetModPlayer<InfernalPlayer>().aniversaryYearOneLoreObtained = true;
+            }
+
             return base.OnPickup(item, player);
+        }
+
+        public override void OnConsumeItem(Item item, Player player)
+        {
+            if (InfernalCrossmod.Consolaria.Loaded)
+            {
+                if (item.type == InfernalCrossmod.Consolaria.Mod.Find<ModItem>("Wiesnbrau").Type)
+                {
+                    player.AddBuff(BuffID.PotionSickness, player.pStone ? 30 * 60 : 45 * 60);
+                }
+            }
         }
 
         public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
         {
+            /*
+            if ((item.type == ModContent.ItemType<GrapeBeer>() || item.type == ModContent.ItemType<Moonshine>()) && InfernalConfig.Instance.CalamityBalanceChanges)
+            {
+                InfernalUtilities.ReplaceTooltip(tooltips, Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.GrapeBeer.Orig"), InfernalCrossmod.SOTS.Loaded ? Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.GrapeBeer.Nerf") + "\n" + Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.GrapeBeer.SOTSAdditional") : Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.GrapeBeer.Nerf"));
+                InfernalUtilities.AddTooltip(tooltips, Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.TwoAlchs"), Color.Lerp(Color.White, new Color(255, 80, 0), (float)(Math.Sin(Main.GlobalTimeWrappedHourly * 2.0) * 0.5 + 0.5)));
+            }
+            */
+
             if (InfernalCrossmod.FargosMutant.Loaded)
             {
                 if (item.type == InfernalCrossmod.FargosMutant.Mod.Find<ModItem>("SuspiciousSkull").Type && !NPC.downedBoss3)
                     InfernalUtilities.AddTooltip(tooltips, Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.MutantSkeletron"), Color.Lerp(Color.White, new Color(255, 80, 0), (float)(Math.Sin(Main.GlobalTimeWrappedHourly * 2.0) * 0.5 + 0.5)));
             }
+
+            if (InfernalCrossmod.Consolaria.Loaded)
+            {
+                if (item.type == InfernalCrossmod.Consolaria.Mod.Find<ModItem>("Wiesnbrau").Type)
+                {
+                    InfernalUtilities.AddTooltip(tooltips, Language.GetTextValue("Mods.InfernalEclipseAPI.ItemTooltip.Wiesnbrau"), Color.Lerp(Color.White, new Color(255, 80, 0), (float)(Math.Sin(Main.GlobalTimeWrappedHourly * 2.0) * 0.5 + 0.5)));
+                }
+            }
+
+            if (ModLoader.TryGetMod("CalamitySimpleWhipAddon", out Mod simpleWhipAddon) && InfernalConfig.Instance.CalamityBalanceChanges)
+            {
+                int findWhipItem(string name) => simpleWhipAddon.Find<ModItem>(name).Type;
+
+                int[] bleachedAcessories =
+                {
+                    findWhipItem("BleachedNucleogenesis"),
+                    findWhipItem("BleachedStatisCurse"),
+                    findWhipItem("BleachedStarTaintedGenerator"),
+                    findWhipItem("BleachedStarbusterCore"),
+                    findWhipItem("BleachedNuclearFuelRod"),
+                    findWhipItem("BleachedTheFirstShadowflame"),
+                    findWhipItem("BleachedJellyChargedBattery"),
+                    findWhipItem("BleachedVoltaicJelly"),
+
+                    //findWhipItem("BuddyEmblem")
+                };
+
+                foreach (int bleachedItem in bleachedAcessories)
+                {
+                    if (item.type == bleachedItem)
+                        InfernalUtilities.AddDisabledItemTag(tooltips);
+                }
+            }
         }
     }
 
-    public class devListPlayerCondition : IItemDropRuleCondition
+    public class DevListPlayerCondition : IItemDropRuleCondition
     {
         public bool CanDrop(DropAttemptInfo info)
         {
@@ -229,7 +349,7 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
         public string GetConditionDescription() => "A certain person must be present...";
     }
 
-    public class ProviPlayerCondition : IItemDropRuleCondition
+    public class SoltanPlayerCondition : IItemDropRuleCondition
     {
         public bool CanDrop(DropAttemptInfo info)
         {
@@ -237,7 +357,7 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
             for (int i = 0; i < Main.maxPlayers; i++)
             {
                 Player player = Main.player[i];
-                if (player.active && (player.name == "Galactica" || player.name.ToLower().Contains("radiant")))
+                if (player.active && (player.name == "Bloxxer" || player.name == "Dylan"))
                     return true;
             }
             return false;
@@ -247,7 +367,7 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
         public string GetConditionDescription() => "A certain person must be present...";
     }
 
-    public class SoltanPlayerCondition : IItemDropRuleCondition
+    public class DylanPlayerCondition : IItemDropRuleCondition
     {
         public bool CanDrop(DropAttemptInfo info)
         {
@@ -255,7 +375,7 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
             for (int i = 0; i < Main.maxPlayers; i++)
             {
                 Player player = Main.player[i];
-                if (player.active && player.name == "Bloxxer")
+                if (player.active && player.name == "Dylan")
                     return true;
             }
             return false;
@@ -293,6 +413,24 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ModSpecific
             {
                 Player player = Main.player[i];
                 if (player.active && player.name == "Akira")
+                    return true;
+            }
+            return false;
+        }
+
+        public bool CanShowItemDropInUI() => false;
+        public string GetConditionDescription() => "A certain person must be present...";
+    }
+
+    public class CatPlayerCondition : IItemDropRuleCondition
+    {
+        public bool CanDrop(DropAttemptInfo info)
+        {
+            // Loop through all players in the world
+            for (int i = 0; i < Main.maxPlayers; i++)
+            {
+                Player player = Main.player[i];
+                if (player.active && player.name == "StarlightCat")
                     return true;
             }
             return false;

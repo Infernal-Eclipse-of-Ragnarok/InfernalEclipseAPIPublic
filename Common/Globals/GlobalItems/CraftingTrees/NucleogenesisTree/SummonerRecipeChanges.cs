@@ -1,11 +1,12 @@
 ﻿using CalamityMod.Items.Accessories;
 using CalamityMod.Items.Materials;
+using InfernalEclipseAPI.Core.Configs;
 
 namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
 {
     public class SummonerRecipeChanges : ModSystem
     {
-        private Mod thorium
+        private static Mod thorium
         {
             get
             {
@@ -13,7 +14,7 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                 return thor;
             }
         }
-        private Mod sots
+        private static Mod sots
         {
             get
             {
@@ -22,7 +23,7 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
             }
         }
 
-        private Mod clamity
+        private static Mod clamity
         {
             get
             {
@@ -47,6 +48,12 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                     //    recipe.AddIngredient(ItemID.SummonerEmblem);
                     //}
 
+                    if (recipe.HasResult(ModContent.ItemType<StatisBlessing>()))
+                    {
+                        recipe.RemoveIngredient(ItemID.PygmyNecklace);
+                        recipe.AddIngredient(thorium.Find<ModItem>("NecroticSkull"));
+                    }
+
                     if (recipe.HasResult(ModContent.ItemType<StatisCurse>()))
                     {
                         //recipe.RemoveIngredient(ItemID.FragmentStardust);
@@ -56,12 +63,6 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
 
                     if (recipe.HasResult(ModContent.ItemType<Nucleogenesis>()))
                         if (!recipe.HasIngredient(thorium.Find<ModItem>("TerrariumCore"))) recipe.AddIngredient(thorium.Find<ModItem>("TerrariumCore"), 3);
-
-                    if (recipe.HasResult<StarTaintedGenerator>())
-                    {
-                        recipe.AddIngredient(thorium.Find<ModItem>("SteamkeeperWatch"));
-                        recipe.AddIngredient<InfectedArmorPlating>(4);
-                    }
                 }
 
                 if (sots != null)
@@ -84,13 +85,12 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                             recipe.AddIngredient(clamity.Find<ModItem>("CyanPearl"));
                         }
 
-                        if (thorium != null && recipe.HasIngredient(ItemID.PygmyNecklace))
+                        if (thorium != null)
                         {
-                            recipe.RemoveIngredient(ItemID.PygmyNecklace);
-                            if (!recipe.HasIngredient(thorium.Find<ModItem>("NecroticSkull"))) recipe.AddIngredient(thorium.Find<ModItem>("NecroticSkull"));
+                            recipe.AddIngredient(thorium.Find<ModItem>("SteamkeeperWatch"));
                         }
 
-                        recipe.AddIngredient<LifeAlloy>(2);
+                        recipe.AddIngredient(sots.Find<ModItem>("PhaseBar"), 3);
                     }
                 }
 
@@ -117,11 +117,11 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.NucleogenesisTree
                 {
                     if (recipe.HasResult(ModContent.ItemType<StatisBlessing>()))
                     {
-                        recipe.RemoveIngredient(ItemID.PygmyNecklace);
+                        //recipe.RemoveIngredient(ItemID.PygmyNecklace);
                         //recipe.RemoveIngredient(ItemID.SummonerEmblem);
                         //recipe.RemoveIngredient(ModContent.ItemType<CoreofSunlight>());
                         //recipe.AddIngredient(ItemID.BeetleHusk, 3);
-                        if (!recipe.HasIngredient(thorium.Find<ModItem>("NecroticSkull"))) recipe.AddIngredient(thorium.Find<ModItem>("NecroticSkull"));
+                        //if (!recipe.HasIngredient(thorium.Find<ModItem>("NecroticSkull"))) recipe.AddIngredient(thorium.Find<ModItem>("NecroticSkull"));
                         recipe.AddIngredient(thorium.Find<ModItem>("CrystalScorpion"));
                         //recipe.AddIngredient(thorium.Find<ModItem>("SteamkeeperWatch"));
                         //recipe.AddIngredient(thorium.Find<ModItem>("ScryingGlass"));

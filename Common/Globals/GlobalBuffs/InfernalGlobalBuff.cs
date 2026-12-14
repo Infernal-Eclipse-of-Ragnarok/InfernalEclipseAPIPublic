@@ -1,4 +1,7 @@
-﻿using InfernalEclipseAPI.Core.Systems;
+﻿using CalamityMod;
+using CalamityMod.Buffs.Alcohol;
+using InfernalEclipseAPI.Core.Configs;
+using InfernalEclipseAPI.Core.Systems;
 
 namespace InfernalEclipseAPI.Common.Globals.GlobalBuffs
 {
@@ -6,12 +9,15 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalBuffs
     {
         public override void Update(int type, Player player, ref int buffIndex)
         {
-            if (InfernalCrossmod.SOTS.Loaded)
+            /*
+            if ((type == ModContent.BuffType<GrapeBeerBuff>() || type == ModContent.BuffType<MoonshineBuff>()) && InfernalConfig.Instance.CalamityBalanceChanges)
             {
-                Mod sots = InfernalCrossmod.SOTS.Mod;
+                player.Calamity().alcoholPoisonLevel++;
+                player.GetCritChance(DamageClass.Generic) -= 30f;
             }
+            */
 
-            if (InfernalCrossmod.NoxusBoss.Loaded)
+            if (InfernalCrossmod.NoxusBoss.Loaded && InfernalConfig.Instance.CalamityBalanceChanges)
             {
                 if (type == InfernalCrossmod.NoxusBoss.Mod.Find<ModBuff>("StarstrikinglySatiated").Type)
                 {
@@ -23,9 +29,41 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalBuffs
 
             if (InfernalCrossmod.Thorium.Loaded)
             {
-                if (type == InfernalCrossmod.Thorium.Mod.Find<ModBuff>("Bubbled").Type)
+                Mod thorium = InfernalCrossmod.Thorium.Mod;
+
+                if (type == thorium.Find<ModBuff>("Bubbled").Type)
                 {
-                    player.AddBuff(BuffID.Suffocation, 1);
+                    player.AddBuff(BuffID.Suffocation, 2);
+
+                    if (player.mount.Active)
+                        player.mount.Dismount(player);
+                }
+
+                if (type == thorium.Find<ModBuff>("FrenzyPotionBuff").Type)
+                {
+                    if (InfernalCrossmod.SOTS.Loaded)
+                        player.ClearBuff(thorium.Find<ModBuff>("FrenzyPotionBuff").Type);
+                    else
+                        player.GetAttackSpeed(DamageClass.Generic) -= 0.03f;
+                }
+
+                if (type == thorium.Find<ModBuff>("KineticPotionBuff").Type)
+                {
+                    if (InfernalCrossmod.SOTS.Loaded)
+                        player.ClearBuff(thorium.Find<ModBuff>("KineticPotionBuff").Type);
+                }
+
+                if (type == thorium.Find<ModBuff>("BloodRush").Type)
+                    player.moveSpeed -= 0.15f;
+            }
+
+            if (InfernalCrossmod.Consolaria.Loaded)
+            {
+                Mod console = InfernalCrossmod.Consolaria.Mod;
+
+                if (type == console.Find<ModBuff>("Drunk").Type)
+                {
+                    player.Calamity().alcoholPoisonLevel++;
                 }
             }
         }

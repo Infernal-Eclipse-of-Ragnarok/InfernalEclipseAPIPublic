@@ -1,4 +1,5 @@
 ﻿using CalamityMod.Buffs.DamageOverTime;
+using Clamity.Content.Bosses.Pyrogen.NPCs;
 using InfernalEclipseAPI.Core.Systems;
 
 namespace InfernalEclipseAPI.Common.GlobalProjectiles.ProjectileReworks
@@ -18,22 +19,25 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles.ProjectileReworks
 
         public override void ModifyHitPlayer(Projectile projectile, Player target, ref Player.HurtModifiers modifiers)
         {
+            if (!NPC.AnyNPCs(ModContent.NPCType<PyrogenBoss>()))
+                return;
+
             applyDebuff = false;
             int intendedDamage;
 
             if (IsClamityProj(projectile, "FireBarrage") || IsClamityProj(projectile, "FireBarrageHoming"))
             {
-                intendedDamage = 160;
+                intendedDamage = 140;
                 applyDebuff = true;
             }
             else if (IsClamityProj(projectile, "Fireblast"))
             {
-                intendedDamage = 175;
+                intendedDamage = 155;
                 applyDebuff = true;
             }
             else if (IsClamityProj(projectile, "FireBomb") || IsClamityProj(projectile, "Firethrower"))
             {
-                intendedDamage = 140;
+                intendedDamage = 120;
                 applyDebuff = true;
             }
             else if (IsClamityProj(projectile, "FireBombExplosion"))
@@ -56,7 +60,7 @@ namespace InfernalEclipseAPI.Common.GlobalProjectiles.ProjectileReworks
         public override void OnHitPlayer(Projectile projectile, Player target, Player.HurtInfo info)
         {
             if (applyDebuff)
-                target.AddBuff(ModContent.BuffType<BrimstoneFlames>(), 180);
+                target.AddBuff(ModContent.BuffType<BrimstoneFlames>(), 60);
         }
     }
 }

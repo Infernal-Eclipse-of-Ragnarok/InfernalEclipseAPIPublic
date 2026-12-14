@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using InfernalEclipseAPI.Core.Configs;
 using MonoMod.RuntimeDetour;
 using Terraria.DataStructures;
 
@@ -11,7 +12,7 @@ namespace InfernalEclipseAPI.Core.Systems.Hooks.ILItemChanges.SOTSItemHooks
         private Hook verticalSpeedsHook;
         private Hook updateAccessoryHook;
 
-        private static WingStats NewStats = new WingStats(70, 11.5f, 2f);
+        private static WingStats NewStats = new WingStats(60, 7.5f, 2f);
 
         public override void Load()
         {

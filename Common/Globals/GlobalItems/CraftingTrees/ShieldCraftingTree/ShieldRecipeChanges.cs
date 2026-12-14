@@ -1,6 +1,8 @@
 ﻿using CalamityMod.Items.Materials;
 using CalamityMod.Items.Accessories;
 using InfernalEclipseAPI.Core.Systems;
+using CalamityMod.Tiles.Furniture.CraftingStations;
+using InfernalEclipseAPI.Core.Configs;
 
 namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.ShieldCraftingTree
 {
@@ -29,11 +31,14 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.ShieldCraftingTree
             {
                 Recipe recipe = Main.recipe[index];
 
-                if (ModLoader.TryGetMod("Clamity", out Mod clam) && (ModLoader.TryGetMod("FargowiltasCrossmod", out _) || ModLoader.TryGetMod("ssm", out _)))
+                if (ModLoader.TryGetMod("Clamity", out Mod clam))
                 {
                     if (recipe.HasResult(clam.Find<ModItem>("SupremeBarrier").Type))
                     {
-                        recipe.DisableRecipe();
+                        if ((ModLoader.TryGetMod("FargowiltasCrossmod", out _) || ModLoader.TryGetMod("ssm", out _)))
+                            recipe.DisableRecipe();
+
+                        if (ModLoader.TryGetMod("NoxusBoss", out Mod wotg)) recipe.AddIngredient(wotg.Find<ModItem>("MetallicChunk").Type);
                     }
                 }
 
@@ -76,8 +81,9 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.ShieldCraftingTree
                         recipe.AddIngredient(thorium.Find<ModItem>("CapeoftheSurvivor"));
                         recipe.AddIngredient<DeificAmulet>();
                         recipe.AddIngredient<EffulgentFeather>(5);
+                        recipe.AddIngredient(thorium.Find<ModItem>("InfernoEssence").Type, 3);
                         recipe.RemoveTile(TileID.TinkerersWorkbench);
-                        recipe.AddTile(TileID.LunarCraftingStation);
+                        recipe.AddTile<CosmicAnvil>();
                     }
 
                     ModItem plasmaGen = null;
@@ -105,6 +111,15 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.ShieldCraftingTree
                         }
                     }
 
+                    if (sots != null)
+                    {
+                        if (recipe.HasResult(sots.Find<ModItem>("BulwarkOfTheAncients")))
+                        {
+                            recipe.RemoveTile(TileID.TinkerersWorkbench);
+                            recipe.AddTile(TileID.LunarCraftingStation);
+                        }
+                    }
+
                     if (recipe.HasResult(thorium.Find<ModItem>("TerrariumDefender")))
                     {
                         if (sots != null)
@@ -114,7 +129,7 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.ShieldCraftingTree
                             recipe.RemoveIngredient(ItemID.FrozenTurtleShell);
                             recipe.AddIngredient(sots.Find<ModItem>("BulwarkOfTheAncients").Type);
                             if (!recipe.HasIngredient(ItemID.FrozenShield)) recipe.AddIngredient(ItemID.FrozenShield);
-
+                            recipe.AddIngredient(ItemID.LunarBar, 5);
                         }
                         else
                         {

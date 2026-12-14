@@ -7,10 +7,14 @@ using Terraria.ModLoader.IO;
 namespace InfernalEclipseAPI.Core.Players
 {
     //Original code provided by Wardrobe Hummus
+    [JITWhenModsEnabled("ThoriumMod")]
+    [ExtendsFromMod("ThoriumMod")]
     public class HealerPlayer : ModPlayer
     {
         private int scytheChargeCooldown;
-        private bool initialized;
+        private bool hadDreamCatcher;
+
+        private bool initialized = false;
         public HashSet<int> fifthScytheTypes = new();
 
         //public bool accessoryEquipped = false;
@@ -58,29 +62,9 @@ namespace InfernalEclipseAPI.Core.Players
             initialized = false;
         }
 
-        /*
-        private void EnsureInitialized()
-        {
-            if (ContractInitialized) return;
-
-            if (ModContent.TryFind<ModItem>("ThoriumRework/ExecutionersContract", out var modItem1))
-            {
-                executionersContract = modItem1.Type;
-            }
-
-            if (ModContent.TryFind<ModItem>("ThoriumRework/SealedContract", out var modItem2))
-            {
-                sealedContract = modItem2.Type;
-            }
-
-            ContractInitialized = true;
-        }
-        */
-
-
         public override void PostUpdate()
         {
-            //EnsureInitialized();
+            Player player = Player;
 
             if (!initialized)
             {
@@ -91,27 +75,27 @@ namespace InfernalEclipseAPI.Core.Players
             if (scytheChargeCooldown > 0)
                 scytheChargeCooldown--;
 
-            foreach (Projectile projectile in Main.projectile)
+            foreach (Projectile projectile in Main.ActiveProjectiles)
             {
-                if (projectile.active && fifthScytheTypes.Contains(projectile.type) && projectile.ModProjectile != null && !ModLoader.TryGetMod("WHummusMultiModBalancing", out Mod WHBalance))
+                if (projectile.ModProjectile != null || !ModLoader.HasMod("WHummusMultiModBalancing"))
+                    continue;
+
+                if (fifthScytheTypes.Contains(projectile.type))
                 {
                     object modProjectile = projectile.ModProjectile;
 
-                    if (DynamicSetters.SetCanGiveScytheCharge == null)
-                    {
-                        DynamicSetters.SetCanGiveScytheCharge = CallSite<Func<CallSite, object, bool, object>>.Create(
-                            Microsoft.CSharp.RuntimeBinder.Binder.SetMember(
-                                CSharpBinderFlags.None,
-                                "CanGiveScytheCharge",
-                                typeof(HealerPlayer),
-                                new[]
-                                {
-                                CSharpArgumentInfo.Create(CSharpArgumentInfoFlags.None, null),
-                                CSharpArgumentInfo.Create(CSharpArgumentInfoFlags.UseCompileTimeType, null)
-                                }
-                            )
-                        );
-                    }
+                    DynamicSetters.SetCanGiveScytheCharge ??= CallSite<Func<CallSite, object, bool, object>>.Create(
+                        Binder.SetMember(
+                            CSharpBinderFlags.None,
+                            "CanGiveScytheCharge",
+                            typeof(HealerPlayer),
+                            new[]
+                            {
+                            CSharpArgumentInfo.Create(CSharpArgumentInfoFlags.None, null),
+                            CSharpArgumentInfo.Create(CSharpArgumentInfoFlags.UseCompileTimeType, null)
+                            }
+                        )
+                    );
 
                     DynamicSetters.SetCanGiveScytheCharge.Target(
                         DynamicSetters.SetCanGiveScytheCharge,
@@ -121,110 +105,23 @@ namespace InfernalEclipseAPI.Core.Players
                 }
             }
 
-            /*
-            if (accessoryEquipped)
+            bool hasDreamCatcher = player.HasBuff(ModContent.BuffType<ThoriumMod.Buffs.Healer.DreamCatcherBuff>());
+            bool hasExhaustion = player.HasBuff(ModContent.BuffType<ThoriumMod.Buffs.RevivalExhaustion>());
+
+            if (hadDreamCatcher && !hasDreamCatcher && hasExhaustion)
             {
-                if (contractCooldownTimer > 0)
+                int setLife = (int)(player.statLifeMax2 * 0.2f);
+                player.statLife = Math.Max(1, setLife);
+
+                player.HealEffect(player.statLife);
+
+                if (ModLoader.TryGetMod("ThoriumMod", out Mod thorium) && thorium.TryFind("Mortality", out ModBuff mortality))
                 {
-                    contractCooldownTimer--;
-                    if (contractCooldownTimer == 0 && restoreContractAfterCooldown)
-                    {
-                        SetContract(true);
-                        restoreContractAfterCooldown = false;
-                    }
+                    player.AddBuff(mortality.Type, 600);
                 }
             }
-            else
-            {
-                SetContract(false);
-            }
-            */
-        }
 
-        public void OnProjectileHit()
-        {
-            /*
-            if (accessoryEquipped)
-            {
-                bool contractNow = GetContract();
-
-                if (contractNow && contractCooldownTimer == 0)
-                {
-                    SetContract(true);
-                    contractCooldownTimer = 90; //EASY CHANGE COOLDOWN NUMBER
-                    restoreContractAfterCooldown = true;
-                }
-                else if (contractCooldownTimer > 0)
-                {
-                    SetContract(false);
-                }
-            }
-            */
-        }
-        public override void UpdateEquips()
-        {
-            /*
-            EnsureInitialized();
-
-            accessoryEquipped = false;
-
-            // We only want to check up to the smaller of these two lengths
-            int maxSlot = Math.Min(Player.armor.Length, Player.hideVisibleAccessory.Length);
-
-            for (int i = 3; i < maxSlot; i++) // starts at 3 to skip armor slots
-            {
-                Item accessory = Player.armor[i];
-
-                if (accessory.IsAir)
-                    continue;
-
-                if (accessory.type == executionersContract || accessory.type == sealedContract)
-                {
-                    // We're ignoring visibility here, so just set true and break
-                    accessoryEquipped = true;
-                    break;
-                }
-            }
-            */
-        }
-
-        /*
-        private bool GetContract()
-        {
-            object thoriumPlayer = GetThoriumPlayer();
-            if (thoriumPlayer == null)
-                return false;
-
-            var contractField = thoriumPlayer.GetType().GetField("contract", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            if (contractField == null)
-                return false;
-
-            return (bool)contractField.GetValue(thoriumPlayer);
-        }
-
-        private void SetContract(bool value)
-        {
-            object thoriumPlayer = GetThoriumPlayer();
-            if (thoriumPlayer == null)
-                return;
-
-            var contractField = thoriumPlayer.GetType().GetField("contract", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            contractField?.SetValue(thoriumPlayer, value);
-        }
-        */
-
-        private object GetThoriumPlayer()
-        {
-            if (!ModLoader.TryGetMod("ThoriumRework", out var thoriumRework))
-                return null;
-
-            var thoriumPlayerType = thoriumRework.Code?.GetType("ThoriumRework.ThoriumPlayer");
-            if (thoriumPlayerType == null)
-                return null;
-
-            var getModPlayerMethod = typeof(Player).GetMethod("GetModPlayer", 1, Type.EmptyTypes);
-            var genericMethod = getModPlayerMethod?.MakeGenericMethod(thoriumPlayerType);
-            return genericMethod?.Invoke(Player, null);
+            hadDreamCatcher = hasDreamCatcher;
         }
 
         private void LoadProjectileTypes()

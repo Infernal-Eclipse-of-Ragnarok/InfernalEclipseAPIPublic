@@ -4,7 +4,7 @@ using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
 using CalamityMod.Events;
 using Mono.Cecil.Cil;
-using InfernalEclipseAPI.Core.World;
+using InfernalEclipseAPI.Core.Configs;
 
 namespace InfernalEclipseAPI.Core.Systems.Hooks
 {
@@ -43,7 +43,7 @@ namespace InfernalEclipseAPI.Core.Systems.Hooks
         {
             return ModContent.GetInstance<InfernalConfig>().InfernumModeForced;
 
-            return ForcedLockCondition?.Invoke() ?? false;
+            //return ForcedLockCondition?.Invoke() ?? false;
         }
 
         private static void Patch_GetLockStatus(ILContext il)

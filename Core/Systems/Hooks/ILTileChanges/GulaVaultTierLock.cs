@@ -2,8 +2,8 @@
 using MonoMod.RuntimeDetour;
 using Terraria.Audio;
 using Microsoft.Xna.Framework;
-using CalamityMod;
 using Terraria.Localization;
+using InfernalEclipseAPI.Core.Configs;
 
 namespace InfernalEclipseAPI.Core.Systems.Hooks.ILTileChanges
 {
