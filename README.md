@@ -34,4 +34,4 @@ The Infernal Eclipse of Ragnarok Mod Pack API (InfernalEclipseAPI) is developed 
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+See [LICENSE](LICENSE) for details.
