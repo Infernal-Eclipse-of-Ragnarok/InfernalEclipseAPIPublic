@@ -73,16 +73,21 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Heal
 
         public Vector2 DustCenter => DustCenterBase + dustOffset;
 
+        private float thrownTimer;
+
         public override bool PreAI(Projectile projectile)
         {
             if (projectile.ModProjectile is ScythePro scythePro)
             {
                 rotationSpeed = scythePro.rotationSpeed;
-                scytheCount = scythePro.scytheCount;
-                dustCount = scythePro.dustCount;
-                dustType = scythePro.dustType;
-                dustOffset = scythePro.dustOffset;
-                DustCenterBase = new Vector2(projectile.width / 2f, projectile.height / 2f);
+
+                if (ModLoader.TryGetMod("ThoriumMod", out Mod thorium))
+                {
+                    if (projectile.type == thorium.Find<ModProjectile>("IceShaverPro").Type)
+                    {
+                        scythePro.dustType = DustID.Frost;
+                    }
+                }
             }
 
             if (projectile.ai[0] != 0f) // Thrown mode
@@ -101,10 +106,13 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Heal
                 projectile.rotation += rotationSpeed * projectile.spriteDirection * 2.5f;
 
                 // Keep projectile alive for full ai[1] duration
-                if (projectile.ai[1] - projectile.ai[2] > projectile.timeLeft)
+                float throwDuration = projectile.ai[1] * 2f;
+
+                // Keep projectile alive for the full doubled throw duration
+                if (throwDuration - thrownTimer > projectile.timeLeft)
                     projectile.timeLeft++;
 
-                float attackTime = ++projectile.ai[2] / projectile.ai[1];
+                float attackTime = ++thrownTimer / throwDuration;
 
                 float v = projectile.velocity.Length();
 
@@ -135,13 +143,18 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Heal
                     projectile.rotation += MathHelper.TwoPi;
                 }
 
-                SpawnDust(projectile);
+                if (projectile.ModProjectile is ScythePro thrownScythe)
+                {
+                    projectile.direction = projectile.spriteDirection;
+                    SpawnDust(projectile, thrownScythe);
+                }
 
+                //Terra Scythe specifically
                 if (ModLoader.TryGetMod("ThoriumMod", out Mod thorium) && projectile.type == thorium.Find<ModProjectile>("TerraScythePro").Type)
                 {
                     projectile.localAI[1]++;
 
-                    if (projectile.localAI[1] >= 12f)
+                    if (projectile.localAI[1] >= 24f)
                     {
                         NPC target = InfernalUtilities.FindNearestNPC(projectile.Center, 750f);
 
@@ -189,11 +202,12 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Heal
                     }
                 }
 
+                //Christmas Cheer specifically
                 if (ModLoader.TryGetMod("ThoriumMod", out Mod thorium2) && projectile.type == thorium2.Find<ModProjectile>("ChristmasCheerPro").Type)
                 {
                     projectile.localAI[1]++;
 
-                    if (projectile.localAI[1] >= 4f)
+                    if (projectile.localAI[1] >= 8f)
                     {
                         for (int i = 0; i < 2; i++)
                         {
@@ -269,43 +283,80 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Heal
             return 1.5f; //default
         }
 
-        private void SpawnDust(Projectile projectile)
+        private void SpawnDust(Projectile projectile, ScythePro scythePro)
         {
-            int num = dustCount;
-            int num2 = scytheCount;
-            int num3 = dustType;
-            Vector2 dustCenter = DustCenter;
-            if (num2 <= 0 || num <= 0 || num3 <= -1)
+            int primaryDustType = scythePro.dustType;
+
+            // Ice Shaver custom dust
+            if (ModLoader.TryGetMod("ThoriumMod", out Mod thorium) &&
+                projectile.type == thorium.Find<ModProjectile>("IceShaverPro").Type)
             {
-                return;
+                primaryDustType = DustID.Frost;
             }
 
-            for (int i = 0; i < num2; i++)
+            if (primaryDustType <= -1)
+                return;
+
+            int num = 20;
+            float num2 = projectile.Size.X * 0.9f;
+            float num3 = 10f;
+
+            for (int i = 0; i < 1; i++)
             {
-                float num4 = i * ((float)Math.PI * 2f / num2);
-                float rotation = projectile.rotation;
-                Vector2 val = dustCenter;
-                if (projectile.spriteDirection < 0)
+                Vector2 direction = Utils.NextVector2Unit(Main.rand, 0f, MathHelper.TwoPi);
+
+                float num4 = (float)i / (float)(num - 1);
+                num4 = Utils.Remap(num4, 0f, 1f, 0.6f, 1f, true);
+
+                float num5 = num4 * num2;
+
+                Vector2 offset = direction * num5;
+                Vector2 dustPosition = projectile.Center + offset;
+
+                Vector2 perpendicular = Utils.RotatedBy(
+                    direction,
+                    MathHelper.PiOver2 + 0.3f * projectile.direction,
+                    default
+                ) * projectile.direction;
+
+                float num6 = num3 * Utils.NextFloat(Main.rand, 0.7f, 1.1f) * num4;
+                Vector2 dustVelocity = perpendicular * num6;
+
+                // Secondary dust
+                if (scythePro.dustType2 != -1 && Utils.NextBool(Main.rand))
                 {
-                    val.X = 0f - val.X;
+                    Dust secondaryDust = Dust.NewDustPerfect(
+                        dustPosition,
+                        scythePro.dustType2,
+                        dustVelocity,
+                        scythePro.dustAlpha2,
+                        new Color(255, 255, 255),
+                        scythePro.dustScale2
+                    );
+
+                    secondaryDust.noGravity = scythePro.dustNoGravity2;
+                    secondaryDust.noLightEmittence = scythePro.dustNoLight2;
                 }
 
-                val = val.RotatedBy((double)(rotation + num4), default);
-                Vector2 val2 = projectile.Center + new Vector2(0f, projectile.gfxOffY) + val;
-                for (int j = 0; j < num; j++)
-                {
-                    Dust val3 = Dust.NewDustPerfect(val2, num3, (Vector2?)Vector2.Zero, 0, default, 1f);
-                    val3.noGravity = true;
-                    val3.noLight = true;
-                    ModifyDust(projectile, val3, val2, i);
-                }
+                // Primary dust
+                Dust primaryDust = Dust.NewDustPerfect(
+                    dustPosition,
+                    primaryDustType,
+                    dustVelocity,
+                    scythePro.dustAlpha,
+                    new Color(255, 255, 255),
+                    scythePro.dustScale
+                );
+
+                primaryDust.noGravity = scythePro.dustNoGravity;
+                primaryDust.noLightEmittence = scythePro.dustNoLight;
             }
         }
         public void ModifyDust(Projectile projectile, Dust dust, Vector2 position, int scytheIndex)
         {
             if (projectile.ModProjectile is ScythePro scythePro)
             {
-                scythePro.ModifyDust(dust, position, scytheIndex);
+                //scythePro.ModifyDust(dust, position, scytheIndex);
             }
         }   
     }

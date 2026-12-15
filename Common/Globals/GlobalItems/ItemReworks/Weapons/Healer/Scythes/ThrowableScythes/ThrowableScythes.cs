@@ -126,24 +126,22 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Heal
                 {
                     Vector2 throwVel = Vector2.Normalize(Main.MouseWorld - player.MountedCenter) * -ThrowDistance;
 
-                    projIndex = Projectile.NewProjectile(
-                        source,
-                        position,
-                        throwVel,
-                        type,
-                        damage + damage / 5,
-                        knockback,
-                        player.whoAmI,
-                        (Main.rand.Next(2, 5) + 1) * 0.1f, // ai[0]
-                        player.itemTime // ai[1]
-                    );
+                    Mod thorium = ModLoader.GetMod("ThoriumMod");
 
-                    if (projIndex >= 0)
+                    //Dread Tearer specifically nerfed instead since it throws out 2 at a time, bug turned feature since I think it's really cool
+                    if (item.type == thorium.Find<ModItem>("DreadTearer").Type)
+                    {
+                        projIndex = Projectile.NewProjectile(source, position, throwVel, type, damage / 4, knockback, player.whoAmI, (Main.rand.Next(2, 5) + 1) * 0.1f, player.itemTime);
+                    }
+                    else
+                    {
+                        projIndex = Projectile.NewProjectile( source, position, throwVel, type, damage + damage / 5, knockback, player.whoAmI, (Main.rand.Next(2, 5) + 1) * 0.1f, player.itemTime);
+                    }
+
+                        if (projIndex >= 0)
                         NetMessage.SendData(MessageID.SyncProjectile, -1, -1, null, projIndex);
 
                     //TRUE FALLING TWILIGHT AND BLOOD HARVEST
-                    Mod thorium = ModLoader.GetMod("ThoriumMod");
-
                     if (item.type == thorium.Find<ModItem>("TrueFallingTwilight").Type)
                     {
                         for (int k = 0; k < 2; k++)

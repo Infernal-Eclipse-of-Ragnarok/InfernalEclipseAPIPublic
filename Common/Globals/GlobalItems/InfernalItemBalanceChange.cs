@@ -2933,7 +2933,7 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems
 
                     if (GetItem(thorium, "DraconicMagmaStaff", item))
                     {
-                        item.damage = 35;
+                        //item.damage = 35;
                     }
 
                     if (GetItem(thorium, "CrimsonHoundStaff", item))
@@ -3834,7 +3834,7 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems
                     //Bone Baton
                     if (GetItem(thorium, "BoneBaton", item))
                     {
-                        item.damage = 60;
+                        item.damage = 50;
                     }
 
                     //Sacred Bludgeon
