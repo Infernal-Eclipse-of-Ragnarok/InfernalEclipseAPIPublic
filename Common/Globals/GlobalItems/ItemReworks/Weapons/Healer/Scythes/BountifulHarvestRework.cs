@@ -10,6 +10,7 @@ using Terraria.ModLoader;
 
 namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Healer.Scythes
 {
+    [JITWhenModsEnabled("ThoriumMod")]
     [ExtendsFromMod("ThoriumMod")]
     public class BountifulHarvestRework : GlobalItem
     {
@@ -43,6 +44,8 @@ namespace InfernalEclipseAPI.Common.Globals.GlobalItems.ItemReworks.Weapons.Heal
         }
     }
 
+    [JITWhenModsEnabled("ThoriumMod")]
+    [ExtendsFromMod("ThoriumMod")]
     public class BountifulHarvestPlayer : ModPlayer
     {
         private int fireTimer;
