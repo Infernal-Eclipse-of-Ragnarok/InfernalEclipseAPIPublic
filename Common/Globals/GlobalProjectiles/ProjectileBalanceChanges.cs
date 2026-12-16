@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using InfernalEclipseAPI.Core.Configs;
 using Terraria;
 using static ThrowerUnification.ModCompatibility;
+using ThoriumMod.Projectiles.Scythe;
 
 namespace InfernalEclipseAPI.Common.Projectiles
 {
@@ -269,6 +270,47 @@ namespace InfernalEclipseAPI.Common.Projectiles
             SpriteEffects effects = Main.player[projectile.owner].direction == -1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
 
             Main.EntitySpriteDraw(texture, drawPos, sourceRectangle, Color.White, projectile.rotation, origin, projectile.scale, effects, 0);
+
+            if (ProjectileLoader.GetProjectile(projectile.type) is ScythePro scythe && scythe.hasTrail)
+            {
+                string trailPath = ProjectileLoader.GetProjectile(projectile.type).Texture + "_Trail";
+
+                Texture2D trailTexture = ModContent.Request<Texture2D>(
+                    trailPath,
+                    AssetRequestMode.ImmediateLoad
+                ).Value;
+
+                Vector2 trailOrigin = new Vector2(
+                    trailTexture.Width * 0.5f,
+                    projectile.height * 0.5f
+                );
+
+                int trailLength = projectile.oldPos.Length;
+
+                for (int i = 0; i < trailLength; i++)
+                {
+                    float trailOpacity = 0.2f / trailLength * (trailLength - i);
+
+                    SpriteEffects trailEffects = projectile.spriteDirection < 0
+                        ? SpriteEffects.FlipHorizontally
+                        : SpriteEffects.None;
+
+                    if (projectile.oldRot[i] != 0f)
+                    {
+                        Main.EntitySpriteDraw(
+                            trailTexture,
+                            projectile.Center - Main.screenPosition,
+                            null,
+                            lightColor * trailOpacity * 0.4f * projectile.Opacity,
+                            projectile.oldRot[i],
+                            trailOrigin,
+                            1f,
+                            trailEffects,
+                            0f
+                        );
+                    }
+                }
+            }
 
             return false;
         }
