@@ -61,7 +61,7 @@ namespace InfernalEclipseAPI.Common.Projectiles
         private static int crimsonType = -1;
         private static int iceType = -1;
         private static int darkType = -1;
-        private static int whirlwindType = -1;
+        //private static int whirlwindType = -1;
         //private static int marbleType = -1;
         private static int terraType = -1;
         private static int morningDewType = -1;
@@ -153,7 +153,7 @@ namespace InfernalEclipseAPI.Common.Projectiles
 
             if (ModLoader.TryGetMod("CalamityBardHealer", out Mod calBardHeal))
             {
-                whirlwindType = FindProjectileType(calBardHeal, "Whirlwind");
+                //whirlwindType = FindProjectileType(calBardHeal, "Whirlwind");
                 sarsType = FindProjectileType(calBardHeal, "SARS");
             }
 
@@ -171,7 +171,7 @@ namespace InfernalEclipseAPI.Common.Projectiles
             AddScale(crimsonType, 1.2f);
             AddScale(iceType, 1.1f);
             AddScale(darkType, 1.1f);
-            AddScale(whirlwindType, 1.5f);
+            //AddScale(whirlwindType, 1.5f);
             AddScale(terraType, 1.6f);
             AddScale(morningDewType, 1.5f);
             AddScale(kinetoType, 1.5f);
