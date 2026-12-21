@@ -37,6 +37,7 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.ShieldCraftingTree
             }
         }
 
+        /*
         public override bool CanAccessoryBeEquippedWith(Item equippedItem, Item incomingItem, Player player)
         {
             if (IsOmniShield(equippedItem) && IsBarrier(incomingItem)) return false;
@@ -53,6 +54,7 @@ namespace InfernalEclipseAPI.Common.GlobalItems.CraftingTrees.ShieldCraftingTree
         }
 
         bool IsOmniShield(Item item) => item.ModItem is ThoriumItem t && t.accessoryType == AccessoryType.OmniShield;
+        */
 
         bool IsBarrier(Item item)
         {

@@ -61,7 +61,7 @@ namespace InfernalEclipseAPI.Common.Projectiles
         private static int crimsonType = -1;
         private static int iceType = -1;
         private static int darkType = -1;
-        private static int whirlwindType = -1;
+        //private static int whirlwindType = -1;
         //private static int marbleType = -1;
         private static int terraType = -1;
         private static int morningDewType = -1;
@@ -72,6 +72,8 @@ namespace InfernalEclipseAPI.Common.Projectiles
         private static int icyType1 = -1;
         private static int icyType2 = -1;
         private static int icyType3 = -1;
+
+        private bool hasBeenScaled;
 
         public override void SetStaticDefaults()
         {
@@ -151,7 +153,7 @@ namespace InfernalEclipseAPI.Common.Projectiles
 
             if (ModLoader.TryGetMod("CalamityBardHealer", out Mod calBardHeal))
             {
-                whirlwindType = FindProjectileType(calBardHeal, "Whirlwind");
+                //whirlwindType = FindProjectileType(calBardHeal, "Whirlwind");
                 sarsType = FindProjectileType(calBardHeal, "SARS");
             }
 
@@ -167,9 +169,9 @@ namespace InfernalEclipseAPI.Common.Projectiles
             AddScale(trueHallowedType, 1.3f);
             AddScale(boneBatonType, 2f);
             AddScale(crimsonType, 1.2f);
-            AddScale(iceType, 1.2f);
+            AddScale(iceType, 1.1f);
             AddScale(darkType, 1.1f);
-            AddScale(whirlwindType, 1.5f);
+            //AddScale(whirlwindType, 1.5f);
             AddScale(terraType, 1.6f);
             AddScale(morningDewType, 1.5f);
             AddScale(kinetoType, 1.5f);
@@ -180,8 +182,35 @@ namespace InfernalEclipseAPI.Common.Projectiles
             AddScale(icyType2, 2f);
             AddScale(icyType3, 2f);
 
+            //Glowmasks
             if (moltenThresherType > 0)
-                Glowmasks[moltenThresherType] = ModContent.Request<Texture2D>("ThoriumMod/Projectiles/Scythe/MoltenThresherPro_Glowmask");
+            {
+                Glowmasks[moltenThresherType] = ModContent.Request<Texture2D>(ProjectileLoader.GetProjectile(moltenThresherType).Texture + "_Glowmask", AssetRequestMode.ImmediateLoad);
+            }
+            if (titanScytheType > 0)
+            {
+                Glowmasks[titanScytheType] = ModContent.Request<Texture2D>(ProjectileLoader.GetProjectile(titanScytheType).Texture + "_Glowmask",AssetRequestMode.ImmediateLoad);
+            }
+            if (boneBatonType > 0)
+            {
+                Glowmasks[boneBatonType] = ModContent.Request<Texture2D>(ProjectileLoader.GetProjectile(boneBatonType).Texture + "_Glowmask", AssetRequestMode.ImmediateLoad);
+            }
+            if (trueBloodHarvestType > 0)
+            {
+                Glowmasks[trueBloodHarvestType] = ModContent.Request<Texture2D>(ProjectileLoader.GetProjectile(trueBloodHarvestType).Texture + "_Glowmask", AssetRequestMode.ImmediateLoad);
+            }
+            if (trueFallingTwilightType > 0)
+            {
+                Glowmasks[trueFallingTwilightType] = ModContent.Request<Texture2D>(ProjectileLoader.GetProjectile(trueFallingTwilightType).Texture + "_Glowmask", AssetRequestMode.ImmediateLoad);
+            }
+            if (terraType > 0)
+            {
+                Glowmasks[terraType] = ModContent.Request<Texture2D>(ProjectileLoader.GetProjectile(terraType).Texture + "_Glowmask", AssetRequestMode.ImmediateLoad);
+            }
+            if (morningDewType > 0)
+            {
+                Glowmasks[morningDewType] = ModContent.Request<Texture2D>(ProjectileLoader.GetProjectile(morningDewType).Texture + "_Glowmask", AssetRequestMode.ImmediateLoad);
+            }
         }
 
         private static void AddScale(int type, float scale, bool customDraw = true)
@@ -197,7 +226,7 @@ namespace InfernalEclipseAPI.Common.Projectiles
 
         public override void AI(Projectile projectile)
         {
-            if (projectile.localAI[2] == 1f)
+            if (hasBeenScaled)
                 return;
 
             if (!ProjectileScales.TryGetValue(projectile.type, out float scale))
@@ -210,7 +239,7 @@ namespace InfernalEclipseAPI.Common.Projectiles
             projectile.height = (int)(projectile.height * scale);
             projectile.Center = oldCenter;
 
-            projectile.localAI[2] = 1f;
+            hasBeenScaled = true;
         }
 
         public void EnsureScaled(Projectile projectile)
@@ -218,6 +247,7 @@ namespace InfernalEclipseAPI.Common.Projectiles
             AI(projectile);
         }
 
+        //Re-draw
         public override bool PreDraw(Projectile projectile, ref Color lightColor)
         {
             if (projectile.type == icyType1 || projectile.type == icyType2 || projectile.type == icyType3)
@@ -240,20 +270,93 @@ namespace InfernalEclipseAPI.Common.Projectiles
 
             Main.EntitySpriteDraw(texture, drawPos, sourceRectangle, Color.White, projectile.rotation, origin, projectile.scale, effects, 0);
 
-            if (Glowmasks.TryGetValue(projectile.type, out Asset<Texture2D> glowAsset))
+            ModProjectile modProjectile = ProjectileLoader.GetProjectile(projectile.type);
+
+            if (modProjectile.Mod.Name == "ThoriumMod" &&
+                modProjectile.Name.Contains("Scythe"))
             {
-                Texture2D glowTexture = glowAsset.Value;
+                var hasTrailField = modProjectile.GetType().GetField(
+                    "hasTrail",
+                    System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.NonPublic
+                );
 
-                Main.spriteBatch.End();
-                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive,Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+                bool hasTrail = hasTrailField != null &&
+                                (bool)hasTrailField.GetValue(modProjectile);
 
-                Main.EntitySpriteDraw(glowTexture, drawPos, sourceRectangle, Color.White, projectile.rotation, origin, projectile.scale, effects, 0);
+                if (hasTrail)
+                {
+                    string trailPath = modProjectile.Texture + "_Trail";
 
-                Main.spriteBatch.End();
-                Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+                    Texture2D trailTexture = ModContent.Request<Texture2D>(
+                        trailPath,
+                        AssetRequestMode.ImmediateLoad
+                    ).Value;
+
+                    Vector2 trailOrigin = new(
+                        trailTexture.Width * 0.5f,
+                        projectile.height * 0.5f
+                    );
+
+                    int trailLength = projectile.oldPos.Length;
+
+                    for (int i = 0; i < trailLength; i++)
+                    {
+                        float trailOpacity = 0.2f / trailLength * (trailLength - i);
+
+                        SpriteEffects trailEffects = projectile.spriteDirection < 0
+                            ? SpriteEffects.FlipHorizontally
+                            : SpriteEffects.None;
+
+                        if (projectile.oldRot[i] != 0f)
+                        {
+                            Main.EntitySpriteDraw(
+                                trailTexture,
+                                projectile.Center - Main.screenPosition,
+                                null,
+                                lightColor * trailOpacity * 0.4f * projectile.Opacity,
+                                projectile.oldRot[i],
+                                trailOrigin,
+                                1f,
+                                trailEffects,
+                                0f
+                            );
+                        }
+                    }
+                }
             }
 
             return false;
+        }
+
+        //Glowmasks, for how original was removed see ScytheGlowmaskPostDrawIL
+        public override void PostDraw(Projectile projectile, Color lightColor)
+        {
+            if (!CustomDrawProjectiles.Contains(projectile.type))
+                return;
+
+            if (!Glowmasks.TryGetValue(projectile.type, out Asset<Texture2D> glowAsset))
+                return;
+
+            Texture2D glowTexture = glowAsset.Value;
+
+            int frameHeight = glowTexture.Height / Main.projFrames[projectile.type];
+
+            Rectangle sourceRectangle = new(0, frameHeight * projectile.frame, glowTexture.Width, frameHeight);
+
+            Vector2 origin = sourceRectangle.Size() * 0.5f;
+            Vector2 drawPos = projectile.Center - Main.screenPosition;
+
+            SpriteEffects effects = Main.player[projectile.owner].direction == -1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+
+            Main.EntitySpriteDraw(glowTexture, drawPos, sourceRectangle, Color.White, projectile.rotation, origin, projectile.scale, effects, 0);
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
         }
 
         private static void DrawIcyProjectiles(Projectile projectile)
@@ -274,8 +377,6 @@ namespace InfernalEclipseAPI.Common.Projectiles
 
             Main.EntitySpriteDraw(tex, pos, frame, Color.White * 0.5f, projectile.rotation, origin, projectile.scale, SpriteEffects.None, 0);
         }
-
-        public override void PostDraw(Projectile projectile, Color lightColor) { }
 
         public override void SetDefaults(Projectile entity)
         {
