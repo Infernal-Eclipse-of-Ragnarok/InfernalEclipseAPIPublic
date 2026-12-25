@@ -2,7 +2,7 @@
 using InfernalEclipseAPI.Core.Players;
 using SOTS;
 using SOTS.Buffs;
-using SOTS.Buffs.Mount;
+using SOTS.Buffs.MountBuffs;
 using SOTS.Void;
 
 namespace InfernalEclipseAPI.Common.Globals.GlobalBuffs
