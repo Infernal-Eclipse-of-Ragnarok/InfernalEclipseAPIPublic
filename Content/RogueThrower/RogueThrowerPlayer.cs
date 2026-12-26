@@ -1,8 +1,8 @@
-﻿using System.Reflection;
 using InfernalEclipseAPI.Core.Players;
 using InfernalEclipseAPI.Core.Systems;
 using Terraria.DataStructures;
 using Terraria.Localization;
+using ThoriumMod.Items;
 using ThoriumMod.Items.Terrarium;
 using ThoriumMod.NPCs;
 using ThoriumMod.Utilities;
@@ -22,9 +22,7 @@ namespace InfernalEclipseAPI.Content.RogueThrower
         private int soul3Type = -1;
         private bool initialized = false;
 
-        private int? previousHeldItemType;
-        private int? previousHeldItemPrefix = null;
-        private bool? previousHeldItemOriginalExhaustion;
+        private ModItem exhaustionDisabledItem;
 
         public int whiteDwarfCooldown;
         public int ShinobiSigilCooldown;
@@ -83,28 +81,18 @@ namespace InfernalEclipseAPI.Content.RogueThrower
 
             Item heldItem = Player.HeldItem;
 
-            bool heldItemChanged =
-                previousHeldItemType == null ||
-                previousHeldItemPrefix == null ||
-                heldItem.type != previousHeldItemType ||
-                heldItem.prefix != previousHeldItemPrefix;
-
-            if (heldItemChanged)
+            // Restore the exact item instance we modified. Addon weapons such as
+            // SOTSBardHealer's Vibrant Tomahawk and Phase Karambit inherit from ThoriumItem
+            // but belong to their own mod, so don't filter by Mod.Name.
+            if (exhaustionDisabledItem != null &&
+                (!accessoryEquipped || !ReferenceEquals(heldItem.ModItem, exhaustionDisabledItem)))
             {
                 RestoreExhaustion();
-
-                previousHeldItemType = heldItem.type;
-                previousHeldItemPrefix = heldItem.prefix;
-                previousHeldItemOriginalExhaustion = null;
             }
 
             if (accessoryEquipped)
             {
                 ApplyExhaustionDisabling();
-            }
-            else
-            {
-                RestoreExhaustion();
             }
 
             if (InfernalCrossmod.ThoriumRework.Loaded)
@@ -127,57 +115,22 @@ namespace InfernalEclipseAPI.Content.RogueThrower
 
         private void ApplyExhaustionDisabling()
         {
-            Item heldItem = Player.HeldItem;
-            if (heldItem.IsAir || heldItem.ModItem == null)
-                return;
-
-            ModItem modItem = heldItem.ModItem;
-
-            if (modItem.Mod?.Name == "ThoriumMod")
+            ModItem modItem = Player.HeldItem.ModItem;
+            if (modItem is ThoriumItem thoriumItem && thoriumItem.isThrowerNon)
             {
-                var field = modItem.GetType().GetField("isThrowerNon", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                if (field != null)
-                {
-                    bool currentValue = (bool)field.GetValue(modItem);
-
-                    if (previousHeldItemOriginalExhaustion == null)
-                    {
-                        previousHeldItemOriginalExhaustion = currentValue;
-                    }
-
-                    if (currentValue)
-                    {
-                        field.SetValue(modItem, false); // Disable exhaustion
-                    }
-                }
+                thoriumItem.isThrowerNon = false; // Disable exhaustion
+                exhaustionDisabledItem = modItem;
             }
         }
 
         private void RestoreExhaustion()
         {
-            if (previousHeldItemOriginalExhaustion == null)
-                return;
-
-            for (int i = 0; i < Player.inventory.Length; i++)
+            if (exhaustionDisabledItem is ThoriumItem thoriumItem)
             {
-                Item item = Player.inventory[i];
-                if (!item.IsAir &&
-                    item.type == previousHeldItemType &&
-                    item.prefix == previousHeldItemPrefix &&
-                    item.ModItem != null &&
-                    item.ModItem.Mod?.Name == "ThoriumMod")
-                {
-                    var field = item.ModItem.GetType().GetField("isThrowerNon", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                    if (field != null)
-                    {
-                        field.SetValue(item.ModItem, previousHeldItemOriginalExhaustion);
-                    }
-
-                    break;
-                }
+                thoriumItem.isThrowerNon = true;
             }
 
-            previousHeldItemOriginalExhaustion = null;
+            exhaustionDisabledItem = null;
         }
 
         public override void PostUpdateEquips()
